@@ -33,7 +33,8 @@ plugins=(
   node
   nvm
   sudo
-  yarn
+	yarn
+	hermes
   man
   zsh-syntax-highlighting
   zsh-autosuggestions
