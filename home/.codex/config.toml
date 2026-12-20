@@ -14,6 +14,10 @@ trust_level = "trusted"
 [projects."/home/cuong/code/openwrt"]
 trust_level = "trusted"
 
+[tui.keymap.chat]
+# Unbind Esc so it no longer interrupts the active turn; Ctrl+C still interrupts/quits.
+interrupt_turn = []
+
 [tui]
 animations = false
 alternate_screen = "never"
