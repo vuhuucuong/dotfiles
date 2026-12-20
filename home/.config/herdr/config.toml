@@ -44,3 +44,10 @@ herdr pane split --pane "$HERDR_ACTIVE_PANE_ID" --direction down --no-focus &&
   herdr pane swap --pane "$HERDR_ACTIVE_PANE_ID" --direction down &&
   herdr pane focus --pane "$HERDR_ACTIVE_PANE_ID" --direction up
 '''
+
+# Herdr-bar command bar (fuzzy switcher with live preview).
+[[keys.command]]
+key = "prefix+f"
+type = "plugin_action"
+command = "herdr-bar.open"
+description = "command bar"

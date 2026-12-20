@@ -359,6 +359,20 @@ install_brew_packages() {
   fi
 }
 
+# Install Herdr plugins
+install_herdr_plugins() {
+  _section "Herdr Plugins"
+  if ! command -v herdr &>/dev/null; then
+    echo "⚠️  herdr not found, skipping plugins"
+    return
+  fi
+  if herdr plugin list 2>/dev/null | grep -q "herdr-bar"; then
+    echo "✅ Herdr plugins: already installed"
+  else
+    herdr plugin install jeffarese/herdr-bar --yes && echo "✅ Herdr plugins: installed herdr-bar"
+  fi
+}
+
 # Copy .wezterm.lua to Windows user profile (WSL only)
 copy_wezterm_to_windows() {
   if ! is_wsl; then
@@ -391,6 +405,7 @@ main() {
   install_oh_my_zsh
   install_apt_packages
   install_brew_packages
+  install_herdr_plugins
   install_binaries
   copy_dotfiles
   copy_wezterm_to_windows
