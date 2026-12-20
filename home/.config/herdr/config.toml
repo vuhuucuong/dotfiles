@@ -51,3 +51,76 @@ key = "prefix+f"
 type = "plugin_action"
 command = "herdr-bar.open"
 description = "command bar"
+
+# Sidebar: workspace -> tab -> agent tree with per-agent harness logos.
+# Tokens are reported by the qintmb.herdr-icon-agent-ui plugin.
+[ui]
+agent_panel_sort = "spaces"
+
+[ui.sidebar.agents]
+row_gap = 0
+rows = [
+  [{ token = "$hs_group", bold = true, dim = false, fg = "#A8ADB9" }, { token = "$hs_group_dim", dim = true, fg = "#A8ADB9" }],
+  [{ token = "$hs_terminals", dim = true, fg = "#A8ADB9" }],
+  [{ token = "$hs_tab", fg = "#A8ADB9", dim = false }, { token = "$hs_tab_dim", fg = "#A8ADB9", dim = true }],
+  [
+    { token = "$hs_logo", fg = "#A8ADB9", dim = false },
+    { token = "$hs_logo_dim", fg = "#A8ADB9", dim = true },
+    { token = "$hs_working", fg = "#A8ADB9", dim = false },
+    { token = "$hs_working_dim", fg = "#A8ADB9", dim = true },
+    { token = "$hs_blocked", fg = "#F08080", dim = false },
+    { token = "$hs_blocked_dim", fg = "#A8ADB9", dim = true },
+    { token = "$hs_done", fg = "#91C788", dim = false },
+    { token = "$hs_done_dim", fg = "#A8ADB9", dim = true },
+    { token = "$hs_idle", fg = "#A8ADB9", dim = false },
+    { token = "$hs_idle_dim", fg = "#A8ADB9", dim = true },
+    { token = "$hs_unknown", fg = "#A8ADB9", dim = false },
+    { token = "$hs_unknown_dim", fg = "#A8ADB9", dim = true },
+  ],
+  [{ token = "$hs_title", fg = "#A8ADB9", dim = false }, { token = "$hs_title_dim", fg = "#A8ADB9", dim = true }],
+  [{ token = "$hs_gap" }],
+]
+
+[ui.sidebar.agents.rows_by_agent]
+claude = [
+  [{ token = "$hs_group", bold = true, dim = false, fg = "#A8ADB9" }, { token = "$hs_group_dim", dim = true, fg = "#A8ADB9" }],
+  [{ token = "$hs_terminals", dim = true, fg = "#A8ADB9" }],
+  [{ token = "$hs_tab", fg = "#A8ADB9", dim = false }, { token = "$hs_tab_dim", fg = "#A8ADB9", dim = true }],
+  [
+    { token = "$hs_logo", fg = "#E68A67", dim = false },
+    { token = "$hs_logo_dim", fg = "#A8ADB9", dim = true },
+    { token = "$hs_working", fg = "#E68A67", dim = false },
+    { token = "$hs_working_dim", fg = "#A8ADB9", dim = true },
+    { token = "$hs_blocked", fg = "#F08080", dim = false },
+    { token = "$hs_blocked_dim", fg = "#A8ADB9", dim = true },
+    { token = "$hs_done", fg = "#91C788", dim = false },
+    { token = "$hs_done_dim", fg = "#A8ADB9", dim = true },
+    { token = "$hs_idle", fg = "#A8ADB9", dim = false },
+    { token = "$hs_idle_dim", fg = "#A8ADB9", dim = true },
+    { token = "$hs_unknown", fg = "#A8ADB9", dim = false },
+    { token = "$hs_unknown_dim", fg = "#A8ADB9", dim = true },
+  ],
+  [{ token = "$hs_title", fg = "#E68A67", dim = false }, { token = "$hs_title_dim", fg = "#A8ADB9", dim = true }],
+  [{ token = "$hs_gap" }],
+]
+codex = [
+  [{ token = "$hs_group", bold = true, dim = false, fg = "#A8ADB9" }, { token = "$hs_group_dim", dim = true, fg = "#A8ADB9" }],
+  [{ token = "$hs_terminals", dim = true, fg = "#A8ADB9" }],
+  [{ token = "$hs_tab", fg = "#A8ADB9", dim = false }, { token = "$hs_tab_dim", fg = "#A8ADB9", dim = true }],
+  [
+    { token = "$hs_logo", fg = "#A78BFA", dim = false },
+    { token = "$hs_logo_dim", fg = "#A8ADB9", dim = true },
+    { token = "$hs_working", fg = "#A78BFA", dim = false },
+    { token = "$hs_working_dim", fg = "#A8ADB9", dim = true },
+    { token = "$hs_blocked", fg = "#F08080", dim = false },
+    { token = "$hs_blocked_dim", fg = "#A8ADB9", dim = true },
+    { token = "$hs_done", fg = "#91C788", dim = false },
+    { token = "$hs_done_dim", fg = "#A8ADB9", dim = true },
+    { token = "$hs_idle", fg = "#A8ADB9", dim = false },
+    { token = "$hs_idle_dim", fg = "#A8ADB9", dim = true },
+    { token = "$hs_unknown", fg = "#A8ADB9", dim = false },
+    { token = "$hs_unknown_dim", fg = "#A8ADB9", dim = true },
+  ],
+  [{ token = "$hs_title", fg = "#A78BFA", dim = false }, { token = "$hs_title_dim", fg = "#A8ADB9", dim = true }],
+  [{ token = "$hs_gap" }],
+]

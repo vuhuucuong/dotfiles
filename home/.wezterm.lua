@@ -28,22 +28,24 @@ end
 -- Font: MonaspiceNe (Neon) as base, with Monaspace variants for bold/italic
 local regular_font = "MonaspiceNe Nerd Font Mono"
 local italic_font = "MonaspiceRn Nerd Font Mono"
-config.font = wezterm.font_with_fallback({ regular_font, "JetBrains Mono" })
+-- "Herdr Agent Icons Max" renders the agent logos reported by the herdr-icon-agent-ui plugin.
+local icon_font = "Herdr Agent Icons Max"
+config.font = wezterm.font_with_fallback({ regular_font, "JetBrains Mono", icon_font })
 config.font_size = 14.0
 config.font_rules = {
   {
     italic = true,
-    font = wezterm.font_with_fallback({ italic_font, "JetBrains Mono" }, { style = "Italic" }),
+    font = wezterm.font_with_fallback({ italic_font, "JetBrains Mono", icon_font }, { style = "Italic" }),
   },
   {
     intensity = "Bold",
-    font = wezterm.font_with_fallback({ regular_font, "JetBrains Mono" }, { weight = "Bold" }),
+    font = wezterm.font_with_fallback({ regular_font, "JetBrains Mono", icon_font }, { weight = "Bold" }),
   },
   {
     intensity = "Bold",
     italic = true,
     font = wezterm.font_with_fallback(
-      { italic_font, "JetBrains Mono" },
+      { italic_font, "JetBrains Mono", icon_font },
       { weight = "Bold", style = "Italic" }
     ),
   },

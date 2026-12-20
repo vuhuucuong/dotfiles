@@ -366,10 +366,29 @@ install_herdr_plugins() {
     echo "⚠️  herdr not found, skipping plugins"
     return
   fi
-  if herdr plugin list 2>/dev/null | grep -q "herdr-bar"; then
-    echo "✅ Herdr plugins: already installed"
+  local installed
+  installed=$(herdr plugin list 2>/dev/null)
+
+  if grep -q "herdr-bar" <<<"$installed"; then
+    echo "✅ Herdr plugin herdr-bar: already installed"
   else
-    herdr plugin install jeffarese/herdr-bar --yes && echo "✅ Herdr plugins: installed herdr-bar"
+    herdr plugin install jeffarese/herdr-bar --yes && echo "✅ Herdr plugin: installed herdr-bar"
+  fi
+
+  if grep -q "qintmb.herdr-icon-agent-ui" <<<"$installed"; then
+    echo "✅ Herdr plugin herdr-icon-agent-ui: already installed"
+  else
+    herdr plugin install qintmb/herdr-icon-agent-ui --yes && echo "✅ Herdr plugin: installed herdr-icon-agent-ui"
+  fi
+
+  # Install the sidebar icon font for Linux-side terminals (Windows WezTerm needs it installed there too).
+  local font_src
+  font_src=$(herdr plugin list 2>/dev/null >/dev/null; jq -r '.[] | select(.plugin_id=="qintmb.herdr-icon-agent-ui") | .plugin_root' "$HOME/.config/herdr/plugins.json" 2>/dev/null)
+  if [ -n "$font_src" ] && [ -f "$font_src/dist/HerdrAgentIconsMax-Regular.ttf" ]; then
+    mkdir -p "$HOME/.local/share/fonts"
+    cp "$font_src/dist/HerdrAgentIconsMax-Regular.ttf" "$HOME/.local/share/fonts/"
+    command -v fc-cache &>/dev/null && fc-cache -f "$HOME/.local/share/fonts" &>/dev/null
+    echo "✅ Herdr plugin font: HerdrAgentIconsMax-Regular.ttf installed"
   fi
 }
 
