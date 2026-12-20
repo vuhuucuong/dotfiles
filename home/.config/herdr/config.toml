@@ -5,7 +5,7 @@ onboarding = false
 delivery = "system"
 
 [theme]
-name = "catppuccin"
+name = "catppuccin-mocha"
 auto_switch = false
 
 [keys]
