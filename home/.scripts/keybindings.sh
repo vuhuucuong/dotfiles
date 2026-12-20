@@ -19,6 +19,7 @@ fi
 # aliases
 _require_cmd eza     && alias ls='eza'
 _require_cmd zellij  && alias ze='zellij'
+_require_cmd herdr   && alias he='herdr'
 _require_cmd code    && alias c='code'
 
 function zc() {

@@ -1,0 +1,46 @@
+# Herdr 0.9.5 fixes the minimum render interval at 16 ms in src/app/mod.rs.
+onboarding = false
+
+[ui.toast]
+delivery = "system"
+
+[theme]
+name = "catppuccin"
+auto_switch = false
+
+[keys]
+prefix = "ctrl+b"
+
+# Vim directions for focus, Shift for resizing.
+focus_pane_left = "prefix+h"
+focus_pane_down = "prefix+j"
+focus_pane_up = "prefix+k"
+focus_pane_right = "prefix+l"
+resize_pane_left = "prefix+shift+h"
+resize_pane_down = "prefix+shift+j"
+resize_pane_up = "prefix+shift+k"
+resize_pane_right = "prefix+shift+l"
+
+split_vertical = "prefix+ctrl+l"
+split_horizontal = "prefix+ctrl+j"
+zoom = "prefix+z"
+close_pane = "prefix+x"
+
+# Herdr only splits right and down. Swap the new pane into place for left and up.
+[[keys.command]]
+key = "prefix+ctrl+h"
+type = "shell"
+command = '''
+herdr pane split --pane "$HERDR_ACTIVE_PANE_ID" --direction right --no-focus &&
+  herdr pane swap --pane "$HERDR_ACTIVE_PANE_ID" --direction right &&
+  herdr pane focus --pane "$HERDR_ACTIVE_PANE_ID" --direction left
+'''
+
+[[keys.command]]
+key = "prefix+ctrl+k"
+type = "shell"
+command = '''
+herdr pane split --pane "$HERDR_ACTIVE_PANE_ID" --direction down --no-focus &&
+  herdr pane swap --pane "$HERDR_ACTIVE_PANE_ID" --direction down &&
+  herdr pane focus --pane "$HERDR_ACTIVE_PANE_ID" --direction up
+'''

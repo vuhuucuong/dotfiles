@@ -29,6 +29,7 @@ BREW_PACKAGES_MAC=(
   "eza"            # modern ls replacement (Linux preferred)
   "fd"               # fast find alternative
   "fzf"              # fuzzy finder
+  "herdr"            # terminal agent multiplexer
   "iperf3"           # network bandwidth testing
   "jq"               # JSON processor
   "neovim"           # text editor
@@ -55,6 +56,7 @@ BREW_PACKAGES_LINUX=(
   "eza"              # modern ls replacement
   "fd"               # fast find alternative
   "fzf"              # fuzzy finder
+  "herdr"            # terminal agent multiplexer
   "jq"               # JSON processor
   "neovim"           # text editor
   "nvm"              # Node version manager
