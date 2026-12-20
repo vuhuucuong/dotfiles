@@ -254,8 +254,14 @@ install_apt_packages() {
   fi
 
   _section "APT Packages"
+  local -a packages=("${APT_PACKAGES[@]}")
+  # WSL may map the Windows time zone to a legacy alias such as Asia/Saigon.
+  if is_wsl && apt-cache policy tzdata-legacy | grep -Eq 'Candidate: [0-9]'; then
+    packages+=(tzdata-legacy)
+  fi
+
   local APT_PACKAGES_TO_INSTALL=($(
-    for package in "${APT_PACKAGES[@]}"; do
+    for package in "${packages[@]}"; do
       dpkg -l | grep -q "^ii  $package " || echo "$package"
     done
   ))

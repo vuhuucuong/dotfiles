@@ -12,7 +12,17 @@ if grep -q microsoft /proc/version 2>/dev/null; then
   }
   zle -N bracketed-paste _wsl_paste_convert
 
-  alias open='/mnt/c/Windows/explorer.exe'
+  unalias open 2>/dev/null || true
+  function open {
+    local target
+    if [[ -e "$1" ]]; then
+      target=$(wslpath -aw "${1:a}") || return 1
+      shift
+      /mnt/c/Windows/explorer.exe "$target" "$@"
+    else
+      /mnt/c/Windows/explorer.exe "$@"
+    fi
+  }
   alias cleanWSL='find . -name "*:Zone.Identifier" -type f -delete'
 fi
 
