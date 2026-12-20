@@ -18,3 +18,5 @@ trust_level = "trusted"
 animations = false
 screen_reader_detection_done = true
 recap_2026_seen = true
+status_line = ["model-with-reasoning", "current-dir", "thread-name", "git-branch", "approval-mode", "context-used", "five-hour-limit", "weekly-limit"]
+status_line_use_colors = true
