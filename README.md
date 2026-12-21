@@ -21,9 +21,9 @@ Personal dotfiles for macOS, Linux, and WSL (Windows Subsystem for Linux).
 | `.config/alacritty/` | Alacritty terminal emulator config |
 | `.scripts/` | Helper scripts sourced by `.zshrc` (env, evals, keybindings) |
 | `.docker/config.json` | Docker CLI config |
-| `.claude/` | Claude Code global settings, context, statusline, and skills |
+| `.claude/` | Claude Code global settings, context, and statusline |
 | `.copilot/` | GitHub Copilot CLI global rules and context |
-| `.codex/` | Codex CLI global rules, settings, approval rules, context, and skills |
+| `.codex/` | Codex CLI global rules, settings, approval rules, and context |
 
 ### Zsh plugins (via antidote)
 

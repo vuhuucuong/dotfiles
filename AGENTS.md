@@ -41,6 +41,8 @@ home/                              # Mirrors $HOME — deployed as-is
     themes/catppuccin.kdl          # Catppuccin theme variants (latte/frappe/macchiato/mocha)
   .config/alacritty/
     alacritty.toml                 # Alacritty terminal config
+  .config/herdr/
+    config.toml                    # Herdr config: catppuccin-mocha, vim keys, herdr-bar, zoetrope keys
   .wezterm.lua                     # WezTerm config (Catppuccin Mocha, MonaspiceNe)
   .gitconfig                       # delta pager, rebase-on-pull, VS Code diff/merge
   .gitignore                       # Global git ignores (macOS, Neovim)
@@ -52,8 +54,6 @@ home/                              # Mirrors $HOME — deployed as-is
     CLAUDE.md                      # Global Claude & Copilot CLI entry point
     context/
       wsl.md                       # WSL path handling rules for Claude
-    skills/
-      ask/SKILL.md                 # Read-only research/answer skill
     settings.json                  # Claude Code client settings
     fetch-usage.sh                 # Fetch/cache Claude API usage stats
     statusline-command.sh          # Render usage + context info in statusline
@@ -67,8 +67,6 @@ home/                              # Mirrors $HOME — deployed as-is
     rules/default.rules            # Codex persisted command approval rules
     context/
       wsl.md                       # WSL path handling rules for Codex
-    skills/
-      ask/SKILL.md                 # Read-only research/answer skill
 install.sh                         # Bootstrap script (261 lines)
 AGENTS.md                          # This file — AI agent guidance
 README.md                          # Installation and setup guide
@@ -108,11 +106,11 @@ Bootstrap script. Key sections:
 | Variable | Contents |
 |---|---|
 | `APT_PACKAGES` | curl, unzip, htop, iperf3, lsof, rsync, vim, wget, progress, gcc |
-| `BREW_PACKAGES_MAC` | antidote, atuin, delta, docker, docker-compose, fzf, iperf3, jq, neovim, nvm, oven-sh/bun/bun, pyenv, ripgrep, rust, rsync, unzip, yarn, zoxide |
-| `BREW_PACKAGES_LINUX` | antidote, bat, atuin, delta, eza, fd, fzf, jq, neovim, nvm, oven-sh/bun/bun, pnpm, pyenv, ripgrep, rust, shfmt, yarn, zellij, zoxide |
+| `BREW_PACKAGES_MAC` | antidote, atuin, delta, docker, docker-compose, furkankly/tap/zoetrope, fzf, iperf3, jq, neovim, nvm, oven-sh/bun/bun, pyenv, ripgrep, rust, rsync, unzip, yarn, zoxide |
+| `BREW_PACKAGES_LINUX` | antidote, bat, atuin, delta, eza, fd, furkankly/tap/zoetrope, fzf, jq, neovim, nvm, oven-sh/bun/bun, pnpm, pyenv, ripgrep, rust, shfmt, yarn, zellij, zoxide |
 | `BINARY_URLS_MAC` | zellij v0.43.1 (x86_64-apple-darwin) |
 
-**Helper functions:** `_section`, `_require_cmd`, `_finalize_binary`, `check_zsh`, `install_oh_my_zsh`, `check_brew`, `copy_dotfiles`, `install_apt_packages`, `install_brew_packages`, `copy_wezterm_to_windows`
+**Helper functions:** `_section`, `_require_cmd`, `_finalize_binary`, `check_zsh`, `install_oh_my_zsh`, `check_brew`, `copy_dotfiles`, `install_apt_packages`, `install_brew_packages`, `install_herdr_plugins`, `copy_wezterm_to_windows`
 
 ---
 
@@ -286,6 +284,16 @@ Pure-style Powerlevel10k prompt.
 | Global | Ctrl+G lock, Ctrl+Q quit, Ctrl+P/T/N/S/B/H switch modes |
 
 **Plugins:** compact-bar, configuration, filepicker (strider), plugin-manager, session-manager, status-bar, tab-bar, welcome-screen
+
+---
+
+### `.config/herdr/config.toml`
+
+Herdr config: `catppuccin-mocha` theme, `ctrl+b` prefix, vim `hjkl` focus + `Shift+hjkl` resize, plugin keybindings (`prefix+f` → herdr-bar, `prefix+shift+z` → zoetrope session graph), Auto Title sidebar topic row.
+
+**Herdr plugins (installed by `install_herdr_plugins` in `install.sh`):** `jeffarese/herdr-bar`, `kryptamine/herdr-auto-title` (stable), `furkankly/zoetrope/herdr-plugin`. Also ensures `herdr integration install claude` and `codex` (hooks that report session ids).
+
+**zoetrope:** `furkankly/tap/zoetrope` brew package provides `zoe` (Claude Code / Codex session flow graph). Herdr plugin action `setup-keys` writes the `prefix+shift+z` block at the bottom of `config.toml` between the `# >>> furkankly.zoetrope keys` markers; `remove-keys` deletes it.
 
 ---
 

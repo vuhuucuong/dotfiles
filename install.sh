@@ -28,6 +28,7 @@ BREW_PACKAGES_MAC=(
   "docker-compose"   # multi-container orchestration
   "eza"            # modern ls replacement (Linux preferred)
   "fd"               # fast find alternative
+  "furkankly/tap/zoetrope"  # agent session flow-graph viewer (brew tap furkankly/tap)
   "fzf"              # fuzzy finder
   "herdr"            # terminal agent multiplexer
   "iperf3"           # network bandwidth testing
@@ -55,6 +56,7 @@ BREW_PACKAGES_LINUX=(
   "delta"            # git diff pager
   "eza"              # modern ls replacement
   "fd"               # fast find alternative
+  "furkankly/tap/zoetrope"  # agent session flow-graph viewer (brew tap furkankly/tap)
   "fzf"              # fuzzy finder
   "herdr"            # terminal agent multiplexer
   "jq"               # JSON processor
@@ -369,6 +371,10 @@ install_herdr_plugins() {
   local installed
   installed=$(herdr plugin list 2>/dev/null)
 
+  # zoetrope needs the agent integrations to learn session ids.
+  herdr integration install claude &>/dev/null || true
+  herdr integration install codex &>/dev/null || true
+
   if grep -q "herdr-bar" <<<"$installed"; then
     echo "✅ Herdr plugin herdr-bar: already installed"
   else
@@ -381,6 +387,14 @@ install_herdr_plugins() {
     herdr plugin install kryptamine/herdr-auto-title --ref stable --yes &&
       herdr plugin action invoke herdr.auto-title.restart &&
       echo "✅ Herdr plugin: installed herdr-auto-title"
+  fi
+
+  if grep -q "furkankly.zoetrope" <<<"$installed"; then
+    echo "✅ Herdr plugin zoetrope: already installed"
+  else
+    herdr plugin install furkankly/zoetrope/herdr-plugin --yes &&
+      herdr plugin action invoke setup-keys --plugin furkankly.zoetrope &&
+      echo "✅ Herdr plugin: installed zoetrope"
   fi
 }
 
