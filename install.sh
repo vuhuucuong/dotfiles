@@ -48,6 +48,11 @@ BREW_PACKAGES_MAC=(
   "zoxide"           # smart directory jumper
 )
 
+# Homebrew casks to install on macOS
+BREW_CASKS_MAC=(
+  "antigravity-cli"  # Google Antigravity CLI (agy)
+)
+
 # Homebrew packages to install on Linux
 BREW_PACKAGES_LINUX=(
   "antidote"         # zsh plugin manager
@@ -246,6 +251,8 @@ copy_dotfiles() {
   rsync -a "$dotfiles_dir/home/" "$HOME/"
 
   chmod +x "$HOME/.claude/statusline-command.sh" 2>/dev/null || true
+  chmod +x "$HOME/.claude/fetch-usage.sh" 2>/dev/null || true
+  chmod +x "$HOME/.gemini/antigravity-cli/statusline.sh" 2>/dev/null || true
   echo "✅ Dotfiles copied via rsync"
 }
 
@@ -359,6 +366,42 @@ install_brew_packages() {
   else
     echo "✅ Brew: all packages already installed"
   fi
+
+  if [[ "$OSTYPE" == "darwin"* ]] && [ ${#BREW_CASKS_MAC[@]} -gt 0 ]; then
+    local CASKS_TO_INSTALL=($(
+      for cask in "${BREW_CASKS_MAC[@]}"; do
+        brew list --cask "$cask" &>/dev/null || echo "$cask"
+      done
+    ))
+
+    if [ ${#CASKS_TO_INSTALL[@]} -gt 0 ]; then
+      echo "  Installing casks: ${CASKS_TO_INSTALL[*]}"
+      brew install --cask "${CASKS_TO_INSTALL[@]}"
+      echo "✅ Brew Casks: installed ${CASKS_TO_INSTALL[*]}"
+    else
+      echo "✅ Brew Casks: all casks already installed"
+    fi
+  fi
+}
+
+# Install Antigravity CLI on Linux (macOS uses the Homebrew cask above)
+install_antigravity_cli_linux() {
+  if [[ "$OSTYPE" != "linux-gnu"* ]]; then
+    return
+  fi
+
+  _section "Antigravity CLI"
+  if command -v agy &>/dev/null; then
+    echo "✅ Antigravity CLI (agy): already installed"
+    return
+  fi
+
+  echo "  Installing Antigravity CLI..."
+  if curl -fsSL https://antigravity.google/cli/install.sh | bash; then
+    echo "✅ Antigravity CLI (agy): installed"
+  else
+    echo "❌ Failed to install Antigravity CLI"
+  fi
 }
 
 # Install Herdr plugins
@@ -374,6 +417,7 @@ install_herdr_plugins() {
   # zoetrope needs the agent integrations to learn session ids.
   herdr integration install claude &>/dev/null || true
   herdr integration install codex &>/dev/null || true
+  herdr integration install antigravity-cli &>/dev/null || true
 
   if grep -q "herdr-bar" <<<"$installed"; then
     echo "✅ Herdr plugin herdr-bar: already installed"
@@ -453,6 +497,78 @@ copy_wezterm_to_windows() {
     echo "❌ Failed to copy .wezterm.lua to Windows profile"
 }
 
+# Configure Antigravity CLI settings without clobbering runtime keys (trustedWorkspaces, permissions, etc.)
+configure_antigravity_cli() {
+  _section "Antigravity CLI Settings"
+  if ! command -v jq &>/dev/null; then
+    echo "⚠️  jq not found, skipping Antigravity CLI settings merge"
+    return
+  fi
+
+  local settings_dir="$HOME/.gemini/antigravity-cli"
+  local settings_file="$settings_dir/settings.json"
+  mkdir -p "$settings_dir"
+
+  local tmp_file
+  tmp_file=$(mktemp)
+
+  local jq_filter='.usageIndicators = [] | .statusLine = {type: "command", command: "~/.gemini/antigravity-cli/statusline.sh", stack_with_default: false}'
+
+  if [ -f "$settings_file" ] && jq empty "$settings_file" &>/dev/null; then
+    jq "$jq_filter" "$settings_file" > "$tmp_file"
+  else
+    jq -n "$jq_filter" > "$tmp_file"
+  fi
+
+  mv "$tmp_file" "$settings_file"
+  echo "✅ Antigravity CLI: configured compact single-line statusLine"
+}
+
+# Configure Claude Code settings without clobbering runtime keys (permissions, plugins, Herdr/Orca hooks, etc.)
+configure_claude_cli() {
+  _section "Claude Code Settings"
+  if ! command -v jq &>/dev/null; then
+    echo "⚠️  jq not found, skipping Claude Code settings merge"
+    return
+  fi
+
+  local settings_dir="$HOME/.claude"
+  local settings_file="$settings_dir/settings.json"
+  mkdir -p "$settings_dir"
+
+  local tmp_file
+  tmp_file=$(mktemp)
+
+  local jq_filter='
+    def ensure_fetch_hook($event):
+      .hooks = (.hooks // {})
+      | .hooks[$event] = (.hooks[$event] // [])
+      | if ([.hooks[$event][]?.hooks[]?.command // empty | select(contains("fetch-usage.sh"))] | length) == 0 then
+          .hooks[$event] += [{
+            matcher: "",
+            hooks: [{
+              type: "command",
+              command: "bash ~/.claude/fetch-usage.sh > /dev/null 2>&1 &"
+            }]
+          }]
+        else
+          .
+        end;
+    .statusLine = {type: "command", command: "bash ~/.claude/statusline-command.sh"}
+    | ensure_fetch_hook("PreToolUse")
+    | ensure_fetch_hook("Stop")
+  '
+
+  if [ -f "$settings_file" ] && jq empty "$settings_file" &>/dev/null; then
+    jq "$jq_filter" "$settings_file" > "$tmp_file"
+  else
+    jq -n "$jq_filter" > "$tmp_file"
+  fi
+
+  mv "$tmp_file" "$settings_file"
+  echo "✅ Claude Code: configured compact single-line statusLine and usage hooks"
+}
+
 # Source the updated .zshrc
 reload_zshrc() {
   source "$HOME/.zshrc"
@@ -466,9 +582,12 @@ main() {
   install_oh_my_zsh
   install_apt_packages
   install_brew_packages
+  install_antigravity_cli_linux
   install_herdr_plugins
   install_binaries
   copy_dotfiles
+  configure_antigravity_cli
+  configure_claude_cli
   copy_wezterm_to_windows
   reload_zshrc
 }

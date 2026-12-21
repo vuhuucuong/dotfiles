@@ -43,6 +43,9 @@ home/                              # Mirrors $HOME — deployed as-is
     alacritty.toml                 # Alacritty terminal config
   .config/herdr/
     config.toml                    # Herdr config: catppuccin-mocha, vim keys, herdr-bar, zoetrope keys
+  .gemini/antigravity-cli/
+    keybindings.json               # Antigravity CLI keybindings (Ctrl+C only for cli.escape)
+    statusline.sh                  # Compact single-line Codex-style status line (model, dir, branch, mode, ctx, 5h + 7d remaining + reset countdown; wired in settings.json by install.sh)
   .wezterm.lua                     # WezTerm config (Catppuccin Mocha, Maple Mono NF)
   .gitconfig                       # delta pager, rebase-on-pull, VS Code diff/merge
   .gitignore                       # Global git ignores (macOS, Neovim)
@@ -54,9 +57,8 @@ home/                              # Mirrors $HOME — deployed as-is
     CLAUDE.md                      # Global Claude & Copilot CLI entry point
     context/
       wsl.md                       # WSL path handling rules for Claude
-    settings.json                  # Claude Code client settings
     fetch-usage.sh                 # Fetch/cache Claude API usage stats
-    statusline-command.sh          # Render usage + context info in statusline
+    statusline-command.sh          # Compact single-line Codex-style status line (wired in settings.json by install.sh)
   .copilot/
     COPILOT.md                     # Global Copilot CLI rules entry point
     context/
@@ -107,10 +109,11 @@ Bootstrap script. Key sections:
 |---|---|
 | `APT_PACKAGES` | curl, unzip, htop, iperf3, lsof, rsync, vim, wget, progress, gcc |
 | `BREW_PACKAGES_MAC` | antidote, atuin, delta, docker, docker-compose, furkankly/tap/zoetrope, fzf, iperf3, jq, neovim, nvm, oven-sh/bun/bun, pyenv, ripgrep, rust, rsync, unzip, yarn, zoxide |
+| `BREW_CASKS_MAC` | antigravity-cli |
 | `BREW_PACKAGES_LINUX` | antidote, bat, atuin, delta, eza, fd, furkankly/tap/zoetrope, fzf, jq, neovim, nvm, oven-sh/bun/bun, pnpm, pyenv, ripgrep, rust, shfmt, yarn, zellij, zoxide |
 | `BINARY_URLS_MAC` | zellij v0.43.1 (x86_64-apple-darwin) |
 
-**Helper functions:** `_section`, `_require_cmd`, `_finalize_binary`, `check_zsh`, `install_oh_my_zsh`, `check_brew`, `copy_dotfiles`, `install_apt_packages`, `install_brew_packages`, `install_herdr_plugins`, `copy_wezterm_to_windows`
+**Helper functions:** `_section`, `_require_cmd`, `_finalize_binary`, `check_zsh`, `install_oh_my_zsh`, `check_brew`, `copy_dotfiles`, `install_apt_packages`, `install_brew_packages`, `install_antigravity_cli_linux`, `install_herdr_plugins`, `configure_antigravity_cli`, `configure_claude_cli`, `copy_wezterm_to_windows`
 
 ---
 
@@ -291,7 +294,7 @@ Pure-style Powerlevel10k prompt.
 
 Herdr config: `catppuccin-mocha` theme, `ctrl+b` prefix, vim `hjkl` focus + `Shift+hjkl` resize, plugin keybindings (`prefix+f` → herdr-bar, `prefix+shift+z` → zoetrope session graph), Scope manages the sidebar rows on startup. Auto Title names tabs and panes. Use `prefix+u` to jump to a waiting agent and `prefix+comma` for Scope settings.
 
-**Herdr plugins (installed by `install_herdr_plugins` in `install.sh`):** `jeffarese/herdr-bar`, `kryptamine/herdr-auto-title` (stable), `kriuchkov/herdr-scope` (release), `furkankly/zoetrope/herdr-plugin`. Also ensures `herdr integration install claude` and `codex` (hooks that report session ids).
+**Herdr plugins (installed by `install_herdr_plugins` in `install.sh`):** `jeffarese/herdr-bar`, `kryptamine/herdr-auto-title` (stable), `kriuchkov/herdr-scope` (release), `furkankly/zoetrope/herdr-plugin`. Also ensures `herdr integration install claude`, `codex`, and `antigravity-cli` (hooks that report session ids).
 
 **zoetrope:** `furkankly/tap/zoetrope` brew package provides `zoe` (Claude Code / Codex session flow graph). Herdr plugin action `setup-keys` writes the `prefix+shift+z` block in `config.toml` between the `# >>> furkankly.zoetrope keys` markers; `remove-keys` deletes it.
 
@@ -309,15 +312,7 @@ Herdr config: `catppuccin-mocha` theme, `ctrl+b` prefix, vim `hjkl` focus + `Shi
 
 ### `.claude/settings.json`
 
-```json
-{
-  "statusline": { "type": "command", "command": "bash ~/.claude/statusline-command.sh" },
-  "hooks": {
-    "PreToolUse": [{ "command": "bash ~/.claude/fetch-usage.sh &" }],
-    "Stop":       [{ "command": "bash ~/.claude/fetch-usage.sh &" }]
-  }
-}
-```
+Not stored statically under `home/` so `rsync` never overwrites runtime keys (permissions, plugins, Herdr/Orca hooks). Instead, `configure_claude_cli` in `install.sh` merges `statusLine` (`bash ~/.claude/statusline-command.sh`) and ensures `fetch-usage.sh` hooks exist in `PreToolUse` and `Stop`.
 
 ---
 
@@ -339,18 +334,18 @@ Fetches Claude API usage and caches to `/tmp/.claude_usage_cache` (15-min TTL).
 
 ### `.claude/statusline-command.sh`
 
-Renders a rich statusline with Catppuccin Mocha colors:
+Renders a compact single-line Codex-style status line (`model · dir · branch · ctx <used>% · 5h <rem>%(<cd>) · 7d <rem>%(<cd>)`) aligned with Antigravity CLI's `.gemini/antigravity-cli/statusline.sh` using Catppuccin Mocha colors:
 
 | Element | Color |
 |---|---|
-| Model name | Peach `#FAB387` |
+| Model name | Peach `#FAB387` (bold) |
 | Current directory | Teal `#94E2D5` |
-| Git branch | Mauve `#C6A0F6` |
-| 5-hour usage + countdown | Yellow `#F9E2AF` |
-| 7-day usage + countdown | Sapphire `#74C7EC` |
-| Context window % + tokens | Green `#A6E3A1` |
+| Git branch | Mauve `#CBA6F7` |
+| Context used % | Green / Yellow / Red by usage (`<=50%` / `51–79%` / `>=80%`) |
+| 5-hour remaining % + countdown | Yellow `#F9E2AF` label + Green / Yellow / Red % + Overlay countdown |
+| 7-day remaining % + countdown | Sapphire `#74C7EC` label + Green / Yellow / Red % + Overlay countdown |
 
-Countdown format: `2d 5h` / `3h 45m` / `30m`. Timezone cached in `/tmp/.claude_tz_cache`.
+Compact countdown format (ceiling-minute): `6d23h` / `4h35m` / `45m` / `1m` / `now`. Converts cached utilization (`% used`) to `% remaining` (`100 - used`) to match Codex and Antigravity.
 
 ---
 
