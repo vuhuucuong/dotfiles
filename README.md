@@ -12,7 +12,7 @@ Personal dotfiles for macOS, Linux, and WSL (Windows Subsystem for Linux).
 | `.zsh_plugins.txt` | Plugin list managed by [antidote](https://github.com/mattmc3/antidote) |
 | `.p10k.zsh` | [Powerlevel10k](https://github.com/romkatv/powerlevel10k) prompt config |
 | `.tmux.conf` | Tmux terminal multiplexer settings |
-| `.wezterm.lua` | WezTerm terminal emulator config (Catppuccin Mocha, Nerd Font, pane/tab keybindings) |
+| `.wezterm.lua` | WezTerm terminal emulator config (Catppuccin Mocha, Maple Mono NF, pane/tab keybindings) |
 | `.gitconfig` | Git config with aliases and settings |
 | `.gitignore` | Global gitignore |
 | `.editorconfig` | Consistent coding style across editors |
@@ -68,9 +68,7 @@ Works on both Linux and macOS. See [brew.sh](https://brew.sh) for details.
 
 ### 3. Nerd Font
 
-The WezTerm config uses **MonaspiceNe Nerd Font Mono** (`MonaspiceNe Nerd Font Mono` on Linux, `MonaspiceNeNFM` on Windows).
-
-Download from [nerdfonts.com](https://www.nerdfonts.com/font-downloads) or via the Nerd Fonts GitHub releases. Install the font and set it in your terminal emulator.
+WezTerm, Alacritty, and the Zellij web client use **Maple Mono NF**. Install the NF variant from the [Maple Mono installation guide](https://github.com/subframe7536/maple-font#install). For WSL2, install it on Windows.
 
 ### 4. WezTerm (optional)
 

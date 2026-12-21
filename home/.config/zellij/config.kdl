@@ -267,7 +267,7 @@ load_plugins {
 }
 
 web_client {
-    font "monospace"
+    font "Maple Mono NF"
 }
 
 theme "catppuccin-mocha"

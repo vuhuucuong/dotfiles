@@ -78,13 +78,13 @@ color = "#F5E0DC"
 size = 14.0
 
 [font.bold]
-family = "Iosevka Nerd Font"
+family = "Maple Mono NF"
 style = "Bold"
 
 [font.italic]
-family = "Iosevka Nerd Font"
+family = "Maple Mono NF"
 style = "Italic"
 
 [font.normal]
-family = "Iosevka Nerd Font"
+family = "Maple Mono NF"
 style = "Regular"

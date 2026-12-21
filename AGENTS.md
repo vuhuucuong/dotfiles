@@ -43,7 +43,7 @@ home/                              # Mirrors $HOME — deployed as-is
     alacritty.toml                 # Alacritty terminal config
   .config/herdr/
     config.toml                    # Herdr config: catppuccin-mocha, vim keys, herdr-bar, zoetrope keys
-  .wezterm.lua                     # WezTerm config (Catppuccin Mocha, MonaspiceNe)
+  .wezterm.lua                     # WezTerm config (Catppuccin Mocha, Maple Mono NF)
   .gitconfig                       # delta pager, rebase-on-pull, VS Code diff/merge
   .gitignore                       # Global git ignores (macOS, Neovim)
   .editorconfig                    # Code style: LF, UTF-8, 2-space indent
@@ -239,7 +239,7 @@ Pure-style Powerlevel10k prompt.
 
 **Default domain:** local on macOS/Linux; on Windows, `WSL:Ubuntu-24.04` when available, otherwise the first detected WSL distribution
 
-**Font:** MonaspiceNe Nerd Font Mono (14pt; Windows abbreviated family name); italic variant: MonaspiceRn; JetBrains Mono fallback
+**Font:** Maple Mono NF (14pt) with JetBrains Mono fallback
 
 **Theme:** Catppuccin Mocha; scrollbar enabled; 8px padding; BlinkingBlock cursor
 
@@ -260,7 +260,7 @@ Pure-style Powerlevel10k prompt.
 
 ### `.config/alacritty/alacritty.toml`
 
-**Font:** Iosevka Nerd Font, 14pt
+**Font:** Maple Mono NF, 14pt
 
 **Theme:** Catppuccin Mocha — background `#1E1E2E`, foreground `#CDD6F4`
 
