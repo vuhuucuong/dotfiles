@@ -25,12 +25,16 @@ if is_windows then
   end
 end
 
-local function terminal_font(attributes)
-  local fonts = { "Maple Mono NF", "JetBrains Mono" }
+local function terminal_font(weight, style)
+  local fonts = {
+    { family = "Maple Mono NF", weight = weight, style = style },
+    { family = "JetBrains Mono", weight = weight, style = style },
+  }
   if is_windows then
+    -- The icon font only has a regular face, even in italic text.
     table.insert(fonts, "Herdr Agent Icons Max")
   end
-  return wezterm.font_with_fallback(fonts, attributes or {})
+  return wezterm.font_with_fallback(fonts)
 end
 
 config.font = terminal_font()
@@ -38,16 +42,16 @@ config.font_size = 14.0
 config.font_rules = {
   {
     italic = true,
-    font = terminal_font({ style = "Italic" }),
+    font = terminal_font("Regular", "Italic"),
   },
   {
     intensity = "Bold",
-    font = terminal_font({ weight = "Bold" }),
+    font = terminal_font("Bold"),
   },
   {
     intensity = "Bold",
     italic = true,
-    font = terminal_font({ weight = "Bold", style = "Italic" }),
+    font = terminal_font("Bold", "Italic"),
   },
 }
 
