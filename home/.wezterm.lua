@@ -28,24 +28,29 @@ end
 -- Font: MonaspiceNe (Neon) as base, with Monaspace variants for bold/italic
 local regular_font = "MonaspiceNe Nerd Font Mono"
 local italic_font = "MonaspiceRn Nerd Font Mono"
-config.font = wezterm.font_with_fallback({ regular_font, "JetBrains Mono" })
+local function terminal_font(family, attributes)
+  local fonts = { family, "JetBrains Mono" }
+  if is_windows then
+    table.insert(fonts, "Herdr Agent Icons Max")
+  end
+  return wezterm.font_with_fallback(fonts, attributes or {})
+end
+
+config.font = terminal_font(regular_font)
 config.font_size = 14.0
 config.font_rules = {
   {
     italic = true,
-    font = wezterm.font_with_fallback({ italic_font, "JetBrains Mono" }, { style = "Italic" }),
+    font = terminal_font(italic_font, { style = "Italic" }),
   },
   {
     intensity = "Bold",
-    font = wezterm.font_with_fallback({ regular_font, "JetBrains Mono" }, { weight = "Bold" }),
+    font = terminal_font(regular_font, { weight = "Bold" }),
   },
   {
     intensity = "Bold",
     italic = true,
-    font = wezterm.font_with_fallback(
-      { italic_font, "JetBrains Mono" },
-      { weight = "Bold", style = "Italic" }
-    ),
+    font = terminal_font(italic_font, { weight = "Bold", style = "Italic" }),
   },
 }
 

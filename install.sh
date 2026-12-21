@@ -406,6 +406,33 @@ install_herdr_plugins() {
   fi
 }
 
+# Herdr Bar detects fonts in WSL, but WezTerm renders on Windows.
+install_herdr_windows_font() {
+  local -a fonts
+  fonts=("${XDG_DATA_HOME:-$HOME/.local/share}"/fonts/HerdrAgentIconsMax*.ttf(Nom))
+  if (( ! ${#fonts} )); then
+    fonts=("${XDG_CONFIG_HOME:-$HOME/.config}"/herdr/plugins/github-installations/kriuchkov.herdr-scope-*/*/checkout/dist/HerdrAgentIconsMax-Regular.ttf(Nom))
+  fi
+  if (( ! ${#fonts} )); then
+    echo "⚠️  Herdr Scope icon font not found, skipping Windows font install"
+    return
+  fi
+
+  local font_dir="$1/AppData/Local/Microsoft/Windows/Fonts"
+  local target="$font_dir/HerdrAgentIconsMax-Regular.ttf"
+  mkdir -p "$font_dir" &&
+    { cmp -s "${fonts[1]}" "$target" || cp "${fonts[1]}" "$target"; } &&
+    powershell.exe -NoProfile -NonInteractive -Command '
+      $ErrorActionPreference = "Stop"
+      $file = Join-Path $env:USERPROFILE "AppData/Local/Microsoft/Windows/Fonts/HerdrAgentIconsMax-Regular.ttf"
+      $key = "HKCU:\Software\Microsoft\Windows NT\CurrentVersion\Fonts"
+      if (!(Test-Path $key)) { New-Item -Path $key -Force | Out-Null }
+      New-ItemProperty -Path $key -Name "Herdr Agent Icons Max (TrueType)" -Value $file -PropertyType String -Force | Out-Null
+    ' &&
+    echo "✅ Installed Herdr Agent Icons Max for Windows" ||
+    echo "❌ Failed to install Herdr Agent Icons Max for Windows"
+}
+
 # Copy .wezterm.lua to Windows user profile (WSL only)
 copy_wezterm_to_windows() {
   if ! is_wsl; then
@@ -420,6 +447,7 @@ copy_wezterm_to_windows() {
     return
   fi
 
+  install_herdr_windows_font "$win_home"
   cp "$HOME/.wezterm.lua" "$win_home/.wezterm.lua" &&
     echo "✅ .wezterm.lua → $win_home" ||
     echo "❌ Failed to copy .wezterm.lua to Windows profile"

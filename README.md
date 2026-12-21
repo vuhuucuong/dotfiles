@@ -80,7 +80,8 @@ The same config supports macOS, Linux, and Windows. On Windows it launches the
 `Ubuntu-24.04` WSL distribution when available, falling back to the first
 detected WSL distribution. The install script automatically copies
 `.wezterm.lua` to your Windows user profile (`%USERPROFILE%`) when running
-inside WSL.
+inside WSL. It also installs Herdr Scope’s **Herdr Agent Icons Max** font for
+your Windows account so WezTerm can render agent logos in Herdr Bar.
 
 ---
 
