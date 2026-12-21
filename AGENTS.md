@@ -289,11 +289,11 @@ Pure-style Powerlevel10k prompt.
 
 ### `.config/herdr/config.toml`
 
-Herdr config: `catppuccin-mocha` theme, `ctrl+b` prefix, vim `hjkl` focus + `Shift+hjkl` resize, plugin keybindings (`prefix+f` → herdr-bar, `prefix+shift+z` → zoetrope session graph), Auto Title sidebar topic row.
+Herdr config: `catppuccin-mocha` theme, `ctrl+b` prefix, vim `hjkl` focus + `Shift+hjkl` resize, plugin keybindings (`prefix+f` → herdr-bar, `prefix+shift+z` → zoetrope session graph), Scope manages the sidebar rows on startup. Auto Title names tabs and panes. Use `prefix+u` to jump to a waiting agent and `prefix+comma` for Scope settings.
 
-**Herdr plugins (installed by `install_herdr_plugins` in `install.sh`):** `jeffarese/herdr-bar`, `kryptamine/herdr-auto-title` (stable), `furkankly/zoetrope/herdr-plugin`. Also ensures `herdr integration install claude` and `codex` (hooks that report session ids).
+**Herdr plugins (installed by `install_herdr_plugins` in `install.sh`):** `jeffarese/herdr-bar`, `kryptamine/herdr-auto-title` (stable), `kriuchkov/herdr-scope` (release), `furkankly/zoetrope/herdr-plugin`. Also ensures `herdr integration install claude` and `codex` (hooks that report session ids).
 
-**zoetrope:** `furkankly/tap/zoetrope` brew package provides `zoe` (Claude Code / Codex session flow graph). Herdr plugin action `setup-keys` writes the `prefix+shift+z` block at the bottom of `config.toml` between the `# >>> furkankly.zoetrope keys` markers; `remove-keys` deletes it.
+**zoetrope:** `furkankly/tap/zoetrope` brew package provides `zoe` (Claude Code / Codex session flow graph). Herdr plugin action `setup-keys` writes the `prefix+shift+z` block in `config.toml` between the `# >>> furkankly.zoetrope keys` markers; `remove-keys` deletes it.
 
 ---
 

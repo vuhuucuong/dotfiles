@@ -389,6 +389,14 @@ install_herdr_plugins() {
       echo "✅ Herdr plugin: installed herdr-auto-title"
   fi
 
+  if grep -Fq "kriuchkov.herdr-scope" <<<"$installed"; then
+    echo "✅ Herdr plugin herdr-scope: already installed"
+  else
+    herdr plugin install kriuchkov/herdr-scope --ref release --yes &&
+      herdr plugin action invoke kriuchkov.herdr-scope.state-start &&
+      echo "✅ Herdr plugin: installed herdr-scope"
+  fi
+
   if grep -q "furkankly.zoetrope" <<<"$installed"; then
     echo "✅ Herdr plugin zoetrope: already installed"
   else
