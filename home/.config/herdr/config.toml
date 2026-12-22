@@ -45,6 +45,25 @@ herdr pane split --pane "$HERDR_ACTIVE_PANE_ID" --direction down --no-focus &&
   herdr pane focus --pane "$HERDR_ACTIVE_PANE_ID" --direction up
 '''
 
+# Alt+P (Option+P on macOS). Use an empty prompt for /model, then press Enter.
+[[keys.command]]
+key = "alt+p"
+type = "shell"
+description = "Switch agent model"
+command = '''
+pane="$HERDR_ACTIVE_PANE_ID"
+agent=$(herdr agent get "$pane" 2>/dev/null | jq -r '
+  .result.agent
+  | select(.agent_status == "idle" or .agent_status == "done")
+  | .agent
+')
+case "$agent" in
+  claude) herdr agent send-keys "$pane" alt+p ;;
+  opencode) herdr agent send-keys "$pane" ctrl+x m ;;
+  codex|copilot|agy|hermes) herdr pane send-text "$pane" /model ;;
+esac
+'''
+
 # Herdr-bar command bar (fuzzy switcher with live preview).
 [[keys.command]]
 key = "prefix+f"
