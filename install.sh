@@ -419,6 +419,12 @@ install_herdr_plugins() {
   herdr integration install codex &>/dev/null || true
   herdr integration install antigravity-cli &>/dev/null || true
 
+  if grep -Fq "herdr-keyhints (" <<<"$installed"; then
+    echo "✅ Herdr plugin herdr-keyhints: already installed"
+  else
+    herdr plugin install vuhuucuong/herdr-keyhints --yes && echo "✅ Herdr plugin: installed herdr-keyhints"
+  fi
+
   if grep -q "herdr-bar" <<<"$installed"; then
     echo "✅ Herdr plugin herdr-bar: already installed"
   else

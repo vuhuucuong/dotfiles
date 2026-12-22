@@ -9,7 +9,7 @@ name = "catppuccin-mocha"
 auto_switch = false
 
 [keys]
-prefix = "ctrl+b"
+prefix = "ctrl+a"
 
 # Vim directions for focus, Shift for resizing.
 focus_pane_left = "prefix+h"
@@ -25,6 +25,13 @@ split_vertical = "prefix+ctrl+l"
 split_horizontal = "prefix+ctrl+j"
 zoom = "prefix+z"
 close_pane = "prefix+x"
+
+# Ctrl+B opens Keyhints. Ctrl+A reaches Herdr's native prefix commands.
+[[keys.command]]
+key = "ctrl+b"
+type = "plugin_action"
+command = "herdr-keyhints.open"
+description = "Show shortcuts"
 
 # Herdr only splits right and down. Swap the new pane into place for left and up.
 [[keys.command]]
