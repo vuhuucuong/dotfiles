@@ -37,12 +37,12 @@ local function terminal_font(weight, style)
   return wezterm.font_with_fallback(fonts)
 end
 
-config.font = terminal_font()
+config.font = terminal_font("Medium")
 config.font_size = 14.0
 config.font_rules = {
   {
     italic = true,
-    font = terminal_font("Regular", "Italic"),
+    font = terminal_font("Medium", "Italic"),
   },
   {
     intensity = "Bold",

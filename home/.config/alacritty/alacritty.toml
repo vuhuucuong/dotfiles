@@ -83,8 +83,8 @@ style = "Bold"
 
 [font.italic]
 family = "Maple Mono NF"
-style = "Italic"
+style = "Medium Italic"
 
 [font.normal]
 family = "Maple Mono NF"
-style = "Regular"
+style = "Medium"
