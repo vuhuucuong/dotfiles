@@ -1,8 +1,0 @@
-.claude/keybindings.json
-.codex/config.toml
-.codex/rules/default.rules
-.config/opencode/opencode.json
-.config/opencode/tui.json
-.gemini/config/config.json
-.hermes/SOUL.md
-.hermes/config.yaml

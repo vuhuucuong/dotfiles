@@ -1,2 +1,0 @@
-prefix_rule(pattern=["curl"], decision="allow")
-prefix_rule(pattern=["herdr", "plugin", "action", "list", "--plugin", "herdr-keyhints"], decision="allow")
