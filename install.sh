@@ -44,7 +44,7 @@ BREW_PACKAGES_MAC=(
   "shfmt"            # shell script formatter
   "unzip"            # archive extraction
   "yarn"             # JavaScript package manager
-  "zellij"         # terminal multiplexer (installed via binary on macOS)
+  "zellij"           # terminal multiplexer
   "zoxide"           # smart directory jumper
 )
 
@@ -76,22 +76,6 @@ BREW_PACKAGES_LINUX=(
   "yarn"             # JavaScript package manager
   "zellij"           # terminal multiplexer
   "zoxide"           # smart directory jumper
-)
-
-# Binary URLs for macOS in format: "URL|BINARY_NAME"
-BINARY_URLS_MAC=(
-  # Add macOS binary URLs here
-  # Example: "https://example.com/tool-mac|tool"
-  "https://github.com/zellij-org/zellij/releases/download/v0.43.1/zellij-x86_64-apple-darwin.tar.gz|zellij"
-  "https://github.com/sharkdp/bat/releases/download/v0.26.1/bat-v0.26.1-x86_64-apple-darwin.tar.gz|bat"
-	"https://github.com/sharkdp/fd/releases/download/v10.0.0/fd-v10.0.0-x86_64-apple-darwin.tar.gz|fd"
-	"https://github.com/mvdan/sh/releases/download/v3.13.1/shfmt_v3.13.1_darwin_amd64.tar.gz|shfmt"
-)
-
-# Binary URLs for Linux in format: "URL|BINARY_NAME"
-BINARY_URLS_LINUX=(
-  # Add Linux binary URLs here
-  # Example: "https://example.com/tool-linux|tool"
 )
 
 # ============================================
@@ -282,65 +266,6 @@ install_apt_packages() {
   else
     echo "✅ APT: all packages already installed"
   fi
-}
-
-# Shared finalization: compare checksums, install, and clean up
-_finalize_binary() {
-  local source_path="$1" binary_name="$2"
-  local binary_path="$HOME/.local/bin/$binary_name"
-  local new_checksum
-  new_checksum=$(shasum -a 256 "$source_path" | awk '{print $1}')
-
-  if [ -f "$binary_path" ]; then
-    local current_checksum
-    current_checksum=$(shasum -a 256 "$binary_path" | awk '{print $1}')
-    if [ "$current_checksum" = "$new_checksum" ]; then
-      echo "  ✅ $binary_name up to date"
-      return 0
-    fi
-  fi
-
-  mv "$source_path" "$binary_path"
-  chmod +x "$binary_path"
-  echo "  ✅ $binary_name installed"
-}
-
-# Install binaries to ~/.local/bin
-install_binaries() {
-  _section "Binaries"
-  local BINARY_URLS=()
-  if [[ "$OSTYPE" == "darwin"* ]]; then
-    BINARY_URLS=("${BINARY_URLS_MAC[@]}")
-  elif [[ "$OSTYPE" == "linux-gnu"* ]]; then
-    BINARY_URLS=("${BINARY_URLS_LINUX[@]}")
-  fi
-
-  mkdir -p "$HOME/.local/bin"
-
-  if [ ${#BINARY_URLS[@]} -eq 0 ]; then
-    echo "✅ Binaries: none configured"
-    return
-  fi
-
-  for entry in "${BINARY_URLS[@]}"; do
-    local url="${entry%%|*}"
-    local binary_name="${entry##*|}"
-    local temp_dir=$(mktemp -d)
-
-    echo "  ⬇️  $binary_name..."
-    if [[ "$url" == *.tar.gz ]]; then
-      curl -fsSL "$url" -o "$temp_dir/archive.tar.gz" || { echo "  ❌ Failed to download $binary_name"; rm -rf "$temp_dir"; continue; }
-      tar -xzf "$temp_dir/archive.tar.gz" -C "$temp_dir"
-      local extracted=$(find "$temp_dir" -name "$binary_name" -type f | head -n 1)
-      [ -z "$extracted" ] && { echo "  ❌ Could not find $binary_name in archive"; rm -rf "$temp_dir"; continue; }
-      _finalize_binary "$extracted" "$binary_name"
-    else
-      curl -fsSL "$url" -o "$temp_dir/$binary_name" || { echo "  ❌ Failed to download $binary_name"; rm -rf "$temp_dir"; continue; }
-      _finalize_binary "$temp_dir/$binary_name" "$binary_name"
-    fi
-    rm -rf "$temp_dir"
-  done
-  echo "✅ Binaries done"
 }
 
 # Install Homebrew packages
@@ -590,7 +515,6 @@ main() {
   install_brew_packages
   install_antigravity_cli_linux
   install_herdr_plugins
-  install_binaries
   copy_dotfiles
   configure_antigravity_cli
   configure_claude_cli

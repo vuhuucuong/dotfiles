@@ -77,7 +77,7 @@ README.md                          # Installation and setup guide
 ## Key Conventions
 
 - **Adding a new dotfile**: Place it under `home/` mirroring its `$HOME` path. It will be deployed by the next `install.sh` run or manual `rsync`.
-- **Adding packages**: Edit the appropriate array in `install.sh` (`APT_PACKAGES`, `BREW_PACKAGES_LINUX`, `BREW_PACKAGES_MAC`, or `BINARY_URLS_*`).
+- **Adding packages**: Edit the appropriate array in `install.sh` (`APT_PACKAGES`, `BREW_PACKAGES_LINUX`, `BREW_PACKAGES_MAC`, or `BREW_CASKS_MAC`).
 - **Shell customization**: Aliases and functions go in `.scripts/keybindings.sh`; env vars and PATH in `.scripts/env.sh`; tool `eval` initializations in `.scripts/eval.sh`.
 - **Secrets**: Place private env vars in `~/.scripts/env.secret.sh` (not tracked in git, sourced last by `env.sh`).
 - **WSL-specific logic**: Gated by `grep -q microsoft /proc/version` checks in `env.sh` and `install.sh`.
@@ -101,7 +101,6 @@ Bootstrap script. Key sections:
 - Auto-installs oh-my-zsh if missing
 - Deploys dotfiles via `rsync -a home/ "$HOME/"` (copies real files into `$HOME`)
 - On WSL: copies `.wezterm.lua` to Windows user profile via `wslpath`
-- Binary installs use SHA-256 checksum validation, stored in `~/.local/bin`
 
 **Package arrays:**
 
@@ -111,9 +110,8 @@ Bootstrap script. Key sections:
 | `BREW_PACKAGES_MAC` | antidote, atuin, delta, docker, docker-compose, furkankly/tap/zoetrope, fzf, iperf3, jq, neovim, nvm, oven-sh/bun/bun, pyenv, ripgrep, rust, rsync, unzip, yarn, zoxide |
 | `BREW_CASKS_MAC` | antigravity-cli |
 | `BREW_PACKAGES_LINUX` | antidote, bat, atuin, delta, eza, fd, furkankly/tap/zoetrope, fzf, jq, neovim, nvm, oven-sh/bun/bun, pnpm, pyenv, ripgrep, rust, shfmt, yarn, zellij, zoxide |
-| `BINARY_URLS_MAC` | zellij v0.43.1 (x86_64-apple-darwin) |
 
-**Helper functions:** `_section`, `_require_cmd`, `_finalize_binary`, `check_zsh`, `install_oh_my_zsh`, `check_brew`, `copy_dotfiles`, `install_apt_packages`, `install_brew_packages`, `install_antigravity_cli_linux`, `install_herdr_plugins`, `configure_antigravity_cli`, `configure_claude_cli`, `copy_wezterm_to_windows`
+**Helper functions:** `_section`, `_require_cmd`, `check_zsh`, `install_oh_my_zsh`, `check_brew`, `copy_dotfiles`, `install_apt_packages`, `install_brew_packages`, `install_antigravity_cli_linux`, `install_herdr_plugins`, `configure_antigravity_cli`, `configure_claude_cli`, `copy_wezterm_to_windows`
 
 ---
 
@@ -406,7 +404,7 @@ Standalone copy of the WSL path handling rule for reuse and documentation.
 | Feature | macOS | Linux | WSL |
 |---|---|---|---|
 | Homebrew path | `/opt/homebrew/bin/brew` | `/home/linuxbrew/.linuxbrew/bin/brew` | `/home/linuxbrew/.linuxbrew/bin/brew` |
-| eza/zellij install | Binary (zellij) | Homebrew | Homebrew |
+| eza/zellij install | Homebrew | Homebrew | Homebrew |
 | WezTerm domain | `local` | `local` | `WSL:Ubuntu-24.04` or first detected WSL distro |
 | Windows PATH aliases | No | No | Yes (VS Code, Cursor, WezTerm) |
 | Paste path conversion | No | No | Yes (C:\ → /mnt/c/) |

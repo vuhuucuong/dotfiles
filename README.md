@@ -100,8 +100,7 @@ The script will:
 5. Copy `.wezterm.lua` to the Windows profile (WSL only)
 6. Install APT packages (Linux only)
 7. Install Homebrew packages
-8. Install standalone binaries to `~/.local/bin`
-9. Reload `.zshrc`
+8. Reload `.zshrc`
 
 ### Packages installed automatically
 
@@ -115,6 +114,6 @@ The script will:
 
 **Homebrew — macOS**
 
-`fzf` `zoxide` `antidote` `nvm` `pyenv` `yarn` `atuin` `neovim` `delta` `rust` `docker` `docker-compose` `iperf3` `shfmt` `pnpm`
+`fzf` `zoxide` `antidote` `nvm` `pyenv` `yarn` `atuin` `neovim` `delta` `rust` `docker` `docker-compose` `iperf3` `shfmt` `pnpm` `bat` `fd` `zellij`
 
 > Already-installed packages are skipped automatically — safe to re-run.
