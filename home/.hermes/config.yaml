@@ -1,0 +1,163 @@
+database:
+  journal_mode: wal
+runtime:
+  nofile_soft_limit: 4096
+  malloc_arena_max: 4
+  disk_reserve_mb: 16
+attachments:
+  storage: hermes-home
+plugins:
+  clone_timeout_seconds: 300
+  enabled:
+  - herdr-agent-state
+  - agent-importers
+  - codex-quota-bar
+  - google
+  - hermes-mobile-app-connector
+  - provider-usage
+  - orca-status
+  disabled: []
+  entries:
+    codex-quota-bar:
+      settings:
+        mode: remaining
+model:
+  default: deepseek/deepseek-v4.1-flash-1214
+  provider: openrouter
+  base_url: https://openrouter.ai/api/v1
+  api_mode: chat_completions
+kanban:
+  review_dispatch: true
+cron:
+  catch_up_missed: true
+terminal:
+  backend: local
+  cwd: .
+  timeout: 180
+  home_mode: auto
+  docker_mount_cwd_to_workspace: false
+  lifetime_seconds: 300
+  process_wait_auto_notify: true
+  client_env_passthrough:
+  - ORCA_AGENT_PANE
+  - ORCA_AGENT_LAUNCH
+  - ORCA_TERMINAL_HANDLE
+  - ORCA_RUNTIME_SOURCE_ID
+  - ORCA_RUNTIME_SOURCE_INCARNATION
+  - ORCA_RUNTIME_SOURCE_PROFILE_PATH
+  - ORCA_STRUCTURED_SESSION
+  - ORCA_CLI_COMMAND
+  - ORCA_CLI_BIN_DIR
+  - ORCA_USER_DATA_PATH
+  - ORCA_TAB_ID
+  - ORCA_WORKSPACE_ID
+  - ORCA_WORKTREE_ID
+  - ORCA_AGENT_HOOK_ENDPOINT
+  - ORCA_AGENT_HOOK_ENV
+  - ORCA_AGENT_HOOK_VERSION
+  container_cpu: 1
+  container_memory: 5120
+  container_disk: 51200
+  container_persistent: true
+browser:
+  inactivity_timeout: 120
+tool_loop_guardrails:
+  warnings_enabled: true
+  hard_stop_enabled: false
+  non_interactive_hard_stop_enabled: true
+  warn_after:
+    exact_failure: 2
+    same_tool_failure: 3
+    idempotent_no_progress: 2
+  hard_stop_after:
+    exact_failure: 5
+    same_tool_failure: 8
+    idempotent_no_progress: 5
+compression:
+  enabled: true
+  checkpoint_required: false
+  progress_notices: false
+  threshold: 0.5
+  codex_gpt55_autoraise: true
+  target_ratio: 0.2
+  protect_last_n: 20
+  min_tail_user_messages: 1
+  max_attempts: 3
+  codex_app_server_auto: native
+  codex_responses_native: auto
+  codex_responses_compact_threshold: null
+  protect_first_n: 3
+  idle_compact_after_seconds: 0
+  hygiene_max_turn_hold_seconds: 10
+  proactive_prune_tokens: 0
+  proactive_prune_min_result_chars: 8000
+  proactive_prune_min_reclaim_tokens: 4096
+memory:
+  memory_enabled: true
+  user_profile_enabled: true
+  prefetch_spill_enabled: false
+  memory_char_limit: 2200
+  user_char_limit: 1375
+  nudge_interval: 10
+max_concurrent_sessions: null
+group_sessions_per_user: true
+hosted_rooms:
+  discussion:
+    max_rounds: 3
+    max_messages: 10
+streaming:
+  enabled: false
+skills:
+  creation_nudge_interval: 15
+agent:
+  reasoning_effort: high
+  service_tier: ''
+  fast_auto_seconds: 60
+  daybreak: false
+  personalities: {}
+  max_turns: 150
+platform_toolsets:
+  cli:
+  - hermes-cli
+  telegram:
+  - hermes-telegram
+  discord:
+  - hermes-discord
+  whatsapp:
+  - hermes-whatsapp
+  slack:
+  - hermes-slack
+  signal:
+  - hermes-signal
+stt:
+  enabled: true
+  local:
+    model: base
+  language: en
+  openai:
+    model: whisper-1
+    language: ''
+    timeout: 60
+    max_retries: 1
+code_execution:
+  timeout: 300
+  max_tool_calls: 50
+display:
+  compact: false
+  cleanup_progress: false
+  suppress_warning_notifications: false
+  busy_input_mode: interrupt
+  background_process_notifications: concise
+  bell_on_complete: false
+  bell_on_prompt: false
+  skin: default
+  tui_status_indicator: kaomoji
+updates:
+  check: true
+  backup_keep: 5
+  non_interactive_local_changes: stash
+telemetry:
+  shared_metrics:
+    enabled: false
+    send: false
+    offer_version: 2

@@ -21,9 +21,17 @@ Personal dotfiles for macOS, Linux, and WSL (Windows Subsystem for Linux).
 | `.config/alacritty/` | Alacritty terminal emulator config |
 | `.scripts/` | Helper scripts sourced by `.zshrc` (env, evals, keybindings) |
 | `.docker/config.json` | Docker CLI config |
-| `.claude/` | Claude Code global settings, context, and statusline |
-| `.copilot/` | GitHub Copilot CLI global rules and context |
+| `.claude/` | Claude Code global instructions, context, keybindings, and status line |
+| `.config/ccstatusline/` | Claude status line preferences |
 | `.codex/` | Codex CLI global rules, settings, approval rules, and context |
+| `.gemini/` | Antigravity instructions, plugin preferences, and status line |
+| `.config/opencode/` | OpenCode permissions, theme, and Ask agent |
+| `.hermes/` | Hermes agent preferences and instructions |
+
+The installer copies files in [agent-defaults.txt](agent-defaults.txt) only when
+they are missing. It merges Claude Code and Antigravity CLI preferences into
+their existing settings. A plain `rsync -a home/ "$HOME/"` can overwrite local
+credentials and hooks. For a dotfiles-only install, use the [two rsync commands](AGENTS.md#installation).
 
 ### Zsh plugins (via antidote)
 

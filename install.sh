@@ -4,6 +4,8 @@
 # CONFIGURATION
 # ============================================
 
+DOTFILES_DIR="${0:A:h}"
+
 # APT packages to install on Linux
 APT_PACKAGES=(
   "curl"      # HTTP client
@@ -190,11 +192,21 @@ _replace_repo_symlinked_parent_dirs() {
   done
 }
 
+# Seed settings before integrations add hooks. Agents may store credentials,
+# trust decisions and generated state in these files after first launch.
+copy_agent_defaults() (
+  umask 077
+  rsync -r --ignore-existing --files-from="$DOTFILES_DIR/agent-defaults.txt" \
+    "$DOTFILES_DIR/home/" "$HOME/"
+)
+
 # Deploy dotfiles from home/ to $HOME as real files.
 copy_dotfiles() {
   _section "Dotfiles"
   local dotfiles_dir backup_dir backed_up replaced_links replaced_dirs src_file rel_path target backup_path resolved_target
-  dotfiles_dir="$(cd "$(dirname "$0")" && pwd)"
+  dotfiles_dir="$DOTFILES_DIR"
+  local defaults_file="$dotfiles_dir/agent-defaults.txt"
+  local -a defaults=("${(@f)$(<"$defaults_file")}")
   backup_dir="$HOME/.backup"
   backed_up=0
   replaced_links=0
@@ -202,6 +214,7 @@ copy_dotfiles() {
 
   while IFS= read -r -d '' src_file; do
     rel_path="${src_file#"$dotfiles_dir/home/"}"
+    (( ${defaults[(Ie)$rel_path]} )) && continue
     _replace_repo_symlinked_parent_dirs "$rel_path" "$dotfiles_dir"
 
     target="$HOME/$rel_path"
@@ -232,7 +245,7 @@ copy_dotfiles() {
   fi
   [[ $replaced_links -gt 0 ]] && echo "  Replaced $replaced_links repo symlink(s) with real files"
 
-  rsync -a "$dotfiles_dir/home/" "$HOME/"
+  rsync -am --exclude-from="$defaults_file" "$dotfiles_dir/home/" "$HOME/"
 
   chmod +x "$HOME/.claude/statusline-command.sh" 2>/dev/null || true
   chmod +x "$HOME/.claude/fetch-usage.sh" 2>/dev/null || true
@@ -428,49 +441,44 @@ copy_wezterm_to_windows() {
     echo "❌ Failed to copy .wezterm.lua to Windows profile"
 }
 
+# Only replace the original after successfully merging a single JSON object.
+_merge_agent_settings() {
+  local settings_file="$1" jq_filter="$2" tmp_file
+  if ! command -v jq &>/dev/null; then
+    echo "⚠️  jq not found, skipping $settings_file"
+    return 1
+  fi
+  mkdir -p "${settings_file:h}" || return 1
+  tmp_file=$(mktemp "$settings_file.XXXXXX") || return 1
+  local input=/dev/null
+  [[ -e "$settings_file" ]] && input="$settings_file"
+  if jq -es '
+    if length == 0 then {}
+    elif length == 1 and (.[0] | type) == "object" then .[0]
+    else error("Expected one settings object") end
+    | '"$jq_filter" "$input" > "$tmp_file"; then
+    mv "$tmp_file" "$settings_file"
+  else
+    rm -f "$tmp_file"
+    echo "⚠️  Could not merge $settings_file, leaving it unchanged"
+    return 1
+  fi
+}
+
 # Configure Antigravity CLI settings without clobbering runtime keys (trustedWorkspaces, permissions, etc.)
 configure_antigravity_cli() {
   _section "Antigravity CLI Settings"
-  if ! command -v jq &>/dev/null; then
-    echo "⚠️  jq not found, skipping Antigravity CLI settings merge"
-    return
-  fi
-
-  local settings_dir="$HOME/.gemini/antigravity-cli"
-  local settings_file="$settings_dir/settings.json"
-  mkdir -p "$settings_dir"
-
-  local tmp_file
-  tmp_file=$(mktemp)
-
-  local jq_filter='.usageIndicators = [] | .statusLine = {type: "command", command: "~/.gemini/antigravity-cli/statusline.sh", stack_with_default: false}'
-
-  if [ -f "$settings_file" ] && jq empty "$settings_file" &>/dev/null; then
-    jq "$jq_filter" "$settings_file" > "$tmp_file"
-  else
-    jq -n "$jq_filter" > "$tmp_file"
-  fi
-
-  mv "$tmp_file" "$settings_file"
+  _merge_agent_settings "$HOME/.gemini/antigravity-cli/settings.json" '
+    .model //= "Gemini Neon (High)"
+    | .statusLine += {type: "command", command: "~/.gemini/antigravity-cli/statusline.sh", enabled: true}
+  ' || return 1
   echo "✅ Antigravity CLI: configured compact single-line statusLine"
 }
 
 # Configure Claude Code settings without clobbering runtime keys (permissions, plugins, Herdr/Orca hooks, etc.)
 configure_claude_cli() {
   _section "Claude Code Settings"
-  if ! command -v jq &>/dev/null; then
-    echo "⚠️  jq not found, skipping Claude Code settings merge"
-    return
-  fi
-
-  local settings_dir="$HOME/.claude"
-  local settings_file="$settings_dir/settings.json"
-  mkdir -p "$settings_dir"
-
-  local tmp_file
-  tmp_file=$(mktemp)
-
-  local jq_filter='
+  _merge_agent_settings "$HOME/.claude/settings.json" '
     def ensure_fetch_hook($event):
       .hooks = (.hooks // {})
       | .hooks[$event] = (.hooks[$event] // [])
@@ -485,18 +493,12 @@ configure_claude_cli() {
         else
           .
         end;
-    .statusLine = {type: "command", command: "bash ~/.claude/statusline-command.sh"}
+    .editorMode //= "vim"
+    | .effortLevel //= "high"
+    | .statusLine += {type: "command", command: "bash ~/.claude/statusline-command.sh"}
     | ensure_fetch_hook("PreToolUse")
     | ensure_fetch_hook("Stop")
-  '
-
-  if [ -f "$settings_file" ] && jq empty "$settings_file" &>/dev/null; then
-    jq "$jq_filter" "$settings_file" > "$tmp_file"
-  else
-    jq -n "$jq_filter" > "$tmp_file"
-  fi
-
-  mv "$tmp_file" "$settings_file"
+  ' || return 1
   echo "✅ Claude Code: configured compact single-line statusLine and usage hooks"
 }
 
@@ -514,6 +516,7 @@ main() {
   install_apt_packages
   install_brew_packages
   install_antigravity_cli_linux
+  copy_agent_defaults || return 1
   install_herdr_plugins
   copy_dotfiles
   configure_antigravity_cli

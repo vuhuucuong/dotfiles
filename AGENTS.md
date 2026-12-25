@@ -16,7 +16,8 @@ The script must be run with Zsh. Prerequisites: Zsh, Homebrew, and oh-my-zsh (au
 
 To re-deploy dotfiles only (without reinstalling packages):
 ```bash
-rsync -a home/ "$HOME/"
+(umask 077 && rsync -r --ignore-existing --files-from=agent-defaults.txt home/ "$HOME/")
+rsync -am --exclude-from=agent-defaults.txt home/ "$HOME/"
 ```
 
 On WSL, `.wezterm.lua` is also copied to the Windows user profile (`%USERPROFILE%`).
@@ -24,7 +25,7 @@ On WSL, `.wezterm.lua` is also copied to the Windows user profile (`%USERPROFILE
 ## Repository Structure
 
 ```
-home/                              # Mirrors $HOME — deployed as-is
+home/                              # Mirrors $HOME
   .zshrc                           # Entry point: sources all .scripts/
   .scripts/
     env.sh                         # Exports, PATH setup, WSL aliases
@@ -43,8 +44,10 @@ home/                              # Mirrors $HOME — deployed as-is
     alacritty.toml                 # Alacritty terminal config
   .config/herdr/
     config.toml                    # Herdr config: catppuccin-mocha, vim keys, herdr-bar, zoetrope keys
+  .config/opencode/                # Permissions, TUI theme, and Ask agent
+  .config/ccstatusline/            # Status line layout
+  .gemini/config/                  # Antigravity global instructions and plugin settings
   .gemini/antigravity-cli/
-    keybindings.json               # Antigravity CLI keybindings (Ctrl+C only for cli.escape)
     statusline.sh                  # Compact single-line Codex-style status line (model, dir, branch, mode, ctx, 5h + 7d remaining + reset countdown; wired in settings.json by install.sh)
   .wezterm.lua                     # WezTerm config (Catppuccin Mocha, Maple Mono NF)
   .gitconfig                       # delta pager, rebase-on-pull, VS Code diff/merge
@@ -54,22 +57,21 @@ home/                              # Mirrors $HOME — deployed as-is
   .zsh_plugins.txt                 # Antidote plugin list
   .docker/config.json              # Docker CLI plugins path
   .claude/
-    CLAUDE.md                      # Global Claude & Copilot CLI entry point
+    keybindings.json               # Orca agent view shortcut
+    CLAUDE.md                      # Global Claude Code rules entry point
     context/
       wsl.md                       # WSL path handling rules for Claude
     fetch-usage.sh                 # Fetch/cache Claude API usage stats
     statusline-command.sh          # Compact single-line Codex-style status line (wired in settings.json by install.sh)
-  .copilot/
-    COPILOT.md                     # Global Copilot CLI rules entry point
-    context/
-      wsl.md                       # WSL path handling rules for Copilot CLI
+  .hermes/                         # Agent defaults and SOUL.md
   .codex/
     AGENTS.md                      # Global Codex CLI rules entry point
     config.toml                    # Codex CLI client settings
     rules/default.rules            # Codex persisted command approval rules
     context/
       wsl.md                       # WSL path handling rules for Codex
-install.sh                         # Bootstrap script (261 lines)
+agent-defaults.txt                 # Paths under home/ copied only if missing
+install.sh                         # Bootstrap script
 AGENTS.md                          # This file — AI agent guidance
 README.md                          # Installation and setup guide
 ```
@@ -77,12 +79,12 @@ README.md                          # Installation and setup guide
 ## Key Conventions
 
 - **Adding a new dotfile**: Place it under `home/` mirroring its `$HOME` path. It will be deployed by the next `install.sh` run or manual `rsync`.
+- **Agent settings**: List files that can accumulate local state in `agent-defaults.txt`. Keep secrets, local trust decisions, generated hooks, and skills out of the repo.
 - **Adding packages**: Edit the appropriate array in `install.sh` (`APT_PACKAGES`, `BREW_PACKAGES_LINUX`, `BREW_PACKAGES_MAC`, or `BREW_CASKS_MAC`).
 - **Shell customization**: Aliases and functions go in `.scripts/keybindings.sh`; env vars and PATH in `.scripts/env.sh`; tool `eval` initializations in `.scripts/eval.sh`.
 - **Secrets**: Place private env vars in `~/.scripts/env.secret.sh` (not tracked in git, sourced last by `env.sh`).
 - **WSL-specific logic**: Gated by `grep -q microsoft /proc/version` checks in `env.sh` and `install.sh`.
 - **Claude context files**: Go under `home/.claude/context/<topic>.md`, imported in `home/.claude/CLAUDE.md` via `@context/<topic>.md`.
-- **Copilot CLI context files**: Go under `home/.copilot/context/<topic>.md`, imported in `home/.copilot/COPILOT.md` via `@context/<topic>.md`.
 - **Codex context files**: Go under `home/.codex/context/<topic>.md`; include critical global rules directly in `home/.codex/AGENTS.md`.
 
 ## Workflow Rules
@@ -99,7 +101,7 @@ Bootstrap script. Key sections:
 
 - Verifies shell is Zsh
 - Auto-installs oh-my-zsh if missing
-- Deploys dotfiles via `rsync -a home/ "$HOME/"` (copies real files into `$HOME`)
+- Copies missing agent defaults before Herdr integration setup. The backup and regular rsync steps skip those defaults.
 - On WSL: copies `.wezterm.lua` to Windows user profile via `wslpath`
 
 **Package arrays:**
@@ -310,7 +312,7 @@ Herdr config: `catppuccin-mocha` theme, `ctrl+b` prefix, vim `hjkl` focus + `Shi
 
 ### `.claude/settings.json`
 
-Not stored statically under `home/` so `rsync` never overwrites runtime keys (permissions, plugins, Herdr/Orca hooks). Instead, `configure_claude_cli` in `install.sh` merges `statusLine` (`bash ~/.claude/statusline-command.sh`) and ensures `fetch-usage.sh` hooks exist in `PreToolUse` and `Stop`.
+`configure_claude_cli` in `install.sh` defaults to Vim editing and high effort, merges `statusLine` (`bash ~/.claude/statusline-command.sh`), and ensures `fetch-usage.sh` hooks exist in `PreToolUse` and `Stop`. Keep the live settings file out of `home/` to preserve local permissions, plugins and integration hooks.
 
 ---
 
@@ -353,33 +355,21 @@ Instructs Claude to auto-convert Windows paths (`C:\` → `/mnt/c/`) and immedia
 
 ---
 
-### `.copilot/COPILOT.md`
-
-Global Copilot CLI rules entry point. Imports `context/wsl.md`.
-
----
-
-### `.copilot/context/wsl.md`
-
-Instructs Copilot CLI to auto-convert Windows paths (`C:\` → `/mnt/c/`) and immediately read image files when a Windows path is provided — no prompting.
-
----
-
 ### `.codex/AGENTS.md`
 
-Global Codex CLI rules entry point. Contains the WSL path handling rule directly so it does not depend on Claude/Copilot-style context imports.
+Global Codex CLI rules entry point. Includes the WSL path handling rule directly.
 
 ---
 
 ### `.codex/config.toml`
 
-Codex CLI settings, including default model, reasoning effort, trusted project roots, and TUI model availability state. Runtime/auth files under `~/.codex` are intentionally not tracked.
+Codex CLI model, reasoning effort, TUI, hooks and notice preferences. Project trust, hook approvals, onboarding state and authentication stay local.
 
 ---
 
 ### `.codex/rules/default.rules`
 
-Codex persisted command approval rules. Currently allows `curl` commands by prefix.
+Codex approval rules for `curl` and listing Herdr Keyhints actions.
 
 ---
 

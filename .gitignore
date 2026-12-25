@@ -1,5 +1,11 @@
 # Environment secrets
 env.secret.sh
 
-# Codex runtime-managed system skills
-home/.codex/skills/.system/
+# Agent skills, credentials and live settings managed outside this repo
+home/**/skills/
+home/**/.env
+home/**/auth.json
+home/.claude/.credentials.json
+home/.claude/settings*.json
+home/.gemini/antigravity-cli/antigravity-oauth-token*
+home/.gemini/antigravity-cli/settings.json
