@@ -117,7 +117,7 @@ The script will:
 
 **Homebrew — Common / Linux**
 
-`atuin` `bat` `delta` `eza` `fd` `fzf` `herdr` `hermes-agent` `jq` `neovim` `nvm` `oven-sh/bun/bun` `pnpm` `pyenv` `ripgrep` `rust` `shfmt` `yarn` `zellij` `zoxide`
+`atuin` `bat` `claude-code` `delta` `eza` `fd` `fzf` `herdr` `hermes-agent` `jq` `neovim` `nvm` `oven-sh/bun/bun` `pnpm` `pyenv` `ripgrep` `rust` `shfmt` `yarn` `zellij` `zoxide`
 
 **Homebrew — macOS**
 

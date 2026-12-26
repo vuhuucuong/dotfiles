@@ -26,6 +26,7 @@ APT_PACKAGES=(
 BREW_PACKAGES_COMMON=(
   "atuin"            # shell history manager
   "bat"              # cat clone with syntax highlighting
+  "claude-code"      # Claude Code CLI
   "delta"            # git diff pager
   "eza"              # modern ls replacement
   "fd"               # fast find alternative
