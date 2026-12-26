@@ -1,2 +1,7 @@
 # Environment secrets
 env.secret.sh
+
+# OS & stray logs/backups
+.DS_Store
+nvim.log
+*.bak

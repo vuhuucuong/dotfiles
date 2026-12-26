@@ -27,28 +27,27 @@ On WSL, `.wezterm.lua` is also copied to the Windows user profile (`%USERPROFILE
 home/                              # Mirrors $HOME
   .zshrc                           # Entry point: sources all .scripts/
   .scripts/
-    env.sh                         # Exports, PATH setup, WSL aliases
+    env.sh                         # Helpers, exports, PATH setup, WSL aliases
     eval.sh                        # Tool inits: fzf, nvm, pyenv, zoxide, atuin
-    keybindings.sh                 # ZSH keybindings, autosuggest, aliases
-    oh-my-zsh.sh                   # oh-my-zsh plugin/theme loading
+    keybindings.sh                 # ZSH keybindings, autosuggest, paste, aliases
+    oh-my-zsh.sh                   # oh-my-zsh plugin/theme cloning and loading
     env.secret.sh                  # (not committed) private env vars
   .p10k.zsh                        # Powerlevel10k prompt config (Pure style)
   .config/nvim/
     init.lua                       # Bootstraps lazy.nvim, sets leader keys
-    lua/plugins.lua                # Plugins: Comment.nvim, nvim-surround
+    lua/plugins.lua                # Plugins: nvim-surround
   .config/zellij/
     config.kdl                     # Zellij config with vim-style keybindings
     themes/catppuccin.kdl          # Catppuccin theme variants (latte/frappe/macchiato/mocha)
   .config/alacritty/
     alacritty.toml                 # Alacritty terminal config
   .config/herdr/
-    config.toml                    # Herdr config: catppuccin-mocha, vim keys, herdr-bar, zoetrope keys
+    config.toml                    # Herdr config: catppuccin-mocha, vim keys, herdr-bar
   .wezterm.lua                     # WezTerm config (Catppuccin Mocha, Maple Mono NF)
   .gitconfig                       # delta pager, rebase-on-pull, VS Code diff/merge
   .gitignore                       # Global git ignores (macOS, Neovim)
   .editorconfig                    # Code style: LF, UTF-8, 2-space indent
   .tmux.conf                       # Tmux config with Catppuccin theme
-  .zsh_plugins.txt                 # Antidote plugin list
   .docker/config.json              # Docker CLI plugins path
 install.sh                         # Bootstrap script
 AGENTS.md                          # This file — AI agent guidance
@@ -58,10 +57,10 @@ README.md                          # Installation and setup guide
 ## Key Conventions
 
 - **Adding a new dotfile**: Place it under `home/` mirroring its `$HOME` path. It will be deployed by the next `install.sh` run or manual `rsync`.
-- **Adding packages**: Edit the appropriate array in `install.sh` (`APT_PACKAGES`, `BREW_PACKAGES_LINUX`, or `BREW_PACKAGES_MAC`).
-- **Shell customization**: Aliases and functions go in `.scripts/keybindings.sh`; env vars and PATH in `.scripts/env.sh`; tool `eval` initializations in `.scripts/eval.sh`.
+- **Adding packages**: Edit the appropriate array in `install.sh` (`APT_PACKAGES`, `BREW_PACKAGES_COMMON`, `BREW_PACKAGES_LINUX`, or `BREW_PACKAGES_MAC`).
+- **Shell customization**: Aliases, functions, autosuggest, and keybindings go in `.scripts/keybindings.sh`; helpers, env vars, and PATH in `.scripts/env.sh`; tool `eval` initializations in `.scripts/eval.sh`.
 - **Secrets**: Place private env vars in `~/.scripts/env.secret.sh` (not tracked in git, sourced last by `env.sh`).
-- **WSL-specific logic**: Gated by `grep -q microsoft /proc/version` checks in `env.sh` and `install.sh`.
+- **WSL-specific logic**: Gated by `is_wsl` in `install.sh` and `_is_wsl` (defined in `env.sh`) in shell scripts, both checking `grep -qi microsoft /proc/version 2>/dev/null`.
 - Agent settings, status scripts and integration hooks live in `~/code/agents`. Use its `./install.sh --configs` to deploy them.
 
 ## Workflow Rules
@@ -85,11 +84,14 @@ Bootstrap script. Key sections:
 
 | Variable | Contents |
 |---|---|
-| `APT_PACKAGES` | curl, unzip, htop, iperf3, lsof, rsync, vim, wget, progress, gcc |
-| `BREW_PACKAGES_MAC` | antidote, atuin, delta, docker, docker-compose, furkankly/tap/zoetrope, fzf, iperf3, jq, neovim, nvm, oven-sh/bun/bun, pyenv, ripgrep, rust, rsync, unzip, yarn, zoxide |
-| `BREW_PACKAGES_LINUX` | antidote, bat, atuin, delta, eza, fd, furkankly/tap/zoetrope, fzf, jq, neovim, nvm, oven-sh/bun/bun, pnpm, pyenv, ripgrep, rust, shfmt, yarn, zellij, zoxide |
+| `APT_PACKAGES` | curl, gcc, htop, iperf3, lsof, progress, rsync, unzip, vim, wget (plus `tzdata-legacy` on WSL when available) |
+| `BREW_PACKAGES_COMMON` | atuin, bat, delta, eza, fd, fzf, herdr, jq, neovim, nvm, oven-sh/bun/bun, pnpm, pyenv, ripgrep, rust, shfmt, yarn, zellij, zoxide |
+| `BREW_PACKAGES_MAC` | `BREW_PACKAGES_COMMON` + docker, docker-compose, iperf3, rsync, unzip |
+| `BREW_PACKAGES_LINUX` | `BREW_PACKAGES_COMMON` |
 
-**Helper functions:** `_section`, `_require_cmd`, `check_zsh`, `install_oh_my_zsh`, `check_brew`, `copy_dotfiles`, `install_apt_packages`, `install_brew_packages`, `install_herdr_plugins`, `copy_wezterm_to_windows`
+**Helper functions:** `_init_ui`, `_is_sourced`, `_die`, `_platform_label`, `_banner`, `_section`, `_ok`, `_info`, `_skip`, `_warn`, `_err`, `_sub`, `_kv`, `_footer`, `is_macos`, `is_linux`, `is_wsl`, `check_zsh`, `check_prerequisites`, `install_oh_my_zsh`, `_resolve_symlink_target`, `_replace_repo_symlinked_parent_dirs`, `copy_dotfiles`, `install_apt_packages`, `install_brew_packages`, `_install_herdr_plugin`, `install_herdr_plugins`, `install_herdr_windows_font`, `copy_wezterm_to_windows`, `reload_configs`
+
+**Post-install reload:** `reload_configs` reloads running Herdr/Tmux servers, then sources `~/.zshrc` (when sourced or non-interactive) or replaces the installer process via `exec zsh` (when executed interactively; set `DOTFILES_NO_EXEC=1` to skip `exec`).
 
 ---
 
@@ -110,60 +112,66 @@ Load order:
 
 **Exports:** `LC_ALL`, `LANG` (en_US.UTF-8), `ZSH`, `EDITOR=code`, `NVM_DIR`, `PYENV_ROOT`
 
-**PATH additions:** `~/.yarn/bin`, `~/.cargo/bin`, `~/.local/bin`, `/usr/local/opt/curl/bin`
+**PATH additions (deduplicated via `typeset -gU path PATH`):** `~/.yarn/bin`, `~/.cargo/bin`, `~/.local/bin`, `/usr/local/opt/curl/bin`
 
-**WSL block** (detected via `grep -qi microsoft /proc/version`):
+**WSL block** (detected via `_is_wsl`):
 - Extracts Windows username via `cmd.exe /c "echo %USERNAME%"`
-- Adds to PATH: VS Code, Cursor, WezTerm, Windows system dirs
-- Creates `.exe` aliases for Windows binaries (excludes `/mnt/c/Windows` to avoid conflicts)
-- Sources `~/.scripts/env.secret.sh` if present
+- Adds to PATH: VS Code, Cursor, WezTerm, `/mnt/c/Windows`
+- Creates `.exe` aliases for Windows binaries from those app dirs (excludes `/mnt/c/Windows` and names that shadow native commands)
+- Unsets temporary `_win_*`, `_exe`, and `_cmd` variables
 
-**Helper:** `_require_cmd` — returns 1 if a command is not found, used to guard conditional aliases/inits
+Sources `~/.scripts/env.secret.sh` if present.
+
+**Helpers:**
+- `_require_cmd` — returns 1 if a command is not found, used to guard conditional aliases/inits
+- `_is_wsl` — checks `grep -qi microsoft /proc/version 2>/dev/null`
 
 ---
 
 ### `.scripts/eval.sh`
 
-Conditionally initializes (all guarded by `_require_cmd`):
-- **fzf** — sources `~/.fzf.zsh`
-- **NVM** — from Homebrew prefix
-- **Pyenv** — `pyenv init`
-- **Zoxide** — `zoxide init zsh`
-- **Atuin** — `atuin init zsh`
+Conditionally initializes:
+- **fzf** — sets `FZF_CTRL_T_OPTS` and runs `eval "$(fzf --zsh)"` (guarded by `_require_cmd`)
+- **NVM** — from `$HOMEBREW_PREFIX/opt/nvm`
+- **Pyenv** — prepends `$PYENV_ROOT/bin` and runs `eval "$(pyenv init - zsh)"`
+- **Zoxide** — `zoxide init zsh` (guarded by `_require_cmd`)
+- **Atuin** — `atuin init zsh` (guarded by `_require_cmd`)
 
 ---
 
 ### `.scripts/keybindings.sh`
 
 **Paste handling:**
-- Overrides `zsh-autosuggestions` paste behavior to avoid lag
-- WSL: converts pasted Windows paths (`C:\foo\bar` → `/mnt/c/foo/bar`) via `sed`
+- Overrides `zsh-autosuggestions` paste behavior (`pasteinit`/`pastefinish`) to avoid lag
+- WSL (via `_is_wsl`): converts pasted Windows paths (`C:\foo\bar` → `/mnt/c/foo/bar`) via `sed`
 
 **Autosuggest style:** `fg=#b4befe,bold,underline` (Catppuccin Lavender)
 
 **Keybindings:**
 - `Ctrl+Space` — accept autosuggest
-- `Tab` / `Shift+Tab` — menu complete forward/reverse
 
 **Aliases (guarded by `_require_cmd`):**
 - `ls` → `eza`
 - `ze` → `zellij`
+- `h`, `he` → `herdr`
 - `c` → `code`
+- `cleanWSL` — delete `*:Zone.Identifier` files (WSL only)
 
 **Functions:**
-- `zc [dir]` — zoxide jump then `code .`
+- `open [path]` — opens path with `/mnt/c/Windows/explorer.exe` via `wslpath -aw` (WSL only)
+- `zc [dir]` — zoxide jump (`z "$@" || return`) then `code .`
 
 ---
 
 ### `.scripts/oh-my-zsh.sh`
 
-Auto-installs missing plugins via shallow git clone into `~/.oh-my-zsh/custom/`:
+Auto-installs missing plugins and theme via shallow git clone (`--depth=1`) inside an anonymous function (no leaked loop vars) into `$ZSH_CUSTOM`:
 - `zsh-users/zsh-syntax-highlighting`
 - `zsh-users/zsh-autosuggestions`
 - `zsh-users/zsh-completions`
 - `romkatv/powerlevel10k` (theme)
 
-**Plugins enabled (23):** git, pip, command-not-found, vi-mode, brew, docker-compose, docker, fzf, gem, node, nvm, sudo, yarn, man, zsh-syntax-highlighting, zsh-autosuggestions, zsh-completions
+**Plugins enabled (18):** git, pip, command-not-found, vi-mode, brew, docker-compose, docker, fzf, gem, node, nvm, sudo, yarn, hermes, man, zsh-syntax-highlighting, zsh-autosuggestions, zsh-completions
 
 **Theme:** `powerlevel10k/powerlevel10k`
 
@@ -208,7 +216,7 @@ Pure-style Powerlevel10k prompt.
 - Clipboard: unset (not shared with system)
 - Loads plugins from `lua/plugins.lua`
 
-**Plugins:** `numToStr/Comment.nvim`, `kylechui/nvim-surround` (stable branch)
+**Plugins:** `kylechui/nvim-surround` (stable tag)
 
 ---
 
@@ -266,11 +274,9 @@ Pure-style Powerlevel10k prompt.
 
 ### `.config/herdr/config.toml`
 
-Herdr config: `catppuccin-mocha` theme, `ctrl+b` prefix, vim `hjkl` focus + `Shift+hjkl` resize, plugin keybindings (`prefix+f` → herdr-bar, `prefix+shift+z` → zoetrope session graph), Scope manages the sidebar rows on startup. Auto Title names tabs and panes. Use `prefix+u` to jump to a waiting agent and `prefix+comma` for Scope settings.
+Herdr uses the `catppuccin-mocha` theme and `ctrl+a` prefix. Use `hjkl` to focus panes and `Shift+hjkl` to resize them. `ctrl+b` opens Keyhints and `prefix+f` opens Herdr Bar. Scope manages the sidebar rows on startup. Auto Title names tabs and panes. Use `prefix+u` to jump to a waiting agent and `prefix+comma` for Scope settings.
 
-**Herdr plugins (installed by `install_herdr_plugins` in `install.sh`):** `jeffarese/herdr-bar`, `kryptamine/herdr-auto-title` (stable), `kriuchkov/herdr-scope` (release), `furkankly/zoetrope/herdr-plugin`.
-
-**zoetrope:** `furkankly/tap/zoetrope` brew package provides `zoe` (Claude Code / Codex session flow graph). Herdr plugin action `setup-keys` writes the `prefix+shift+z` block in `config.toml` between the `# >>> furkankly.zoetrope keys` markers; `remove-keys` deletes it.
+`install_herdr_plugins` in `install.sh` installs `vuhuucuong/herdr-keyhints`, `jeffarese/herdr-bar`, `kryptamine/herdr-auto-title` (stable), and `kriuchkov/herdr-scope` (release).
 
 ---
 
@@ -290,9 +296,11 @@ Herdr config: `catppuccin-mocha` theme, `ctrl+b` prefix, vim `hjkl` focus + `Shi
 |---|---|---|
 | `ls` | `eza` | eza installed |
 | `ze` | `zellij` | zellij installed |
+| `h`, `he` | `herdr` | herdr installed |
 | `c` | `code` | code installed |
-| `open` | `explorer.exe` | WSL only |
-| `zc [dir]` | zoxide + `code .` | function |
+| `cleanWSL` | delete `*:Zone.Identifier` files | WSL only |
+| `open [path]` | `explorer.exe` (via `wslpath -aw`) | WSL only (function) |
+| `zc [dir]` | zoxide (`z "$@" \|\| return`) + `code .` | function |
 
 ## Platform Matrix
 

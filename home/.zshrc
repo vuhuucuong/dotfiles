@@ -7,10 +7,10 @@ fi
 
 # load ENV & path
 source "$HOME/.scripts/env.sh"
-# Check OS
-if [[ "$OSTYPE" == "linux-gnu"* ]]; then
+# Load Homebrew environment
+if [[ "$OSTYPE" == "linux-gnu"* && -x /home/linuxbrew/.linuxbrew/bin/brew ]]; then
   eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
-elif [[ "$OSTYPE" == "darwin"* ]]; then
+elif [[ "$OSTYPE" == "darwin"* && -x /opt/homebrew/bin/brew ]]; then
   eval "$(/opt/homebrew/bin/brew shellenv)"
 fi
 

@@ -8,8 +8,7 @@ Personal dotfiles for macOS, Linux, and WSL (Windows Subsystem for Linux).
 
 | File/Dir | Description |
 |---|---|
-| `.zshrc` | Zsh entry point — loads env, plugins, prompt, and keybindings |
-| `.zsh_plugins.txt` | Plugin list managed by [antidote](https://github.com/mattmc3/antidote) |
+| `.zshrc` | Zsh entry point — loads env, Homebrew, plugins, tool evals, keybindings, and prompt |
 | `.p10k.zsh` | [Powerlevel10k](https://github.com/romkatv/powerlevel10k) prompt config |
 | `.tmux.conf` | Tmux terminal multiplexer settings |
 | `.wezterm.lua` | WezTerm terminal emulator config (Catppuccin Mocha, Maple Mono NF, pane/tab keybindings) |
@@ -19,7 +18,7 @@ Personal dotfiles for macOS, Linux, and WSL (Windows Subsystem for Linux).
 | `.config/nvim/` | Neovim config (`init.lua` + plugins) |
 | `.config/zellij/` | Zellij terminal multiplexer config with Catppuccin theme |
 | `.config/alacritty/` | Alacritty terminal emulator config |
-| `.scripts/` | Helper scripts sourced by `.zshrc` (env, evals, keybindings) |
+| `.scripts/` | Helper scripts sourced by `.zshrc` (env, oh-my-zsh, evals, keybindings) |
 | `.docker/config.json` | Docker CLI config |
 | `.config/herdr/` | Herdr terminal layout, shortcuts, and plugins |
 
@@ -28,12 +27,11 @@ Run `~/code/agents/install.sh --configs --dry-run` to preview them and
 `~/code/agents/install.sh --configs` to install. Add `--with-tools` to
 install a missing Antigravity CLI and register Herdr integrations.
 
-### Zsh plugins (via antidote)
+### Zsh plugins (via oh-my-zsh)
 
-- `zsh-syntax-highlighting` — real-time command syntax coloring
-- `zsh-autosuggestions` — fish-like inline suggestions
-- `zsh-completions` — extended completion definitions
-- oh-my-zsh plugins: `git`, `fzf`, `docker`, `docker-compose`, `nvm`, `yarn`, `vi-mode`, `sudo`, `tmux`, and more
+- Auto-cloned custom plugins: `zsh-syntax-highlighting`, `zsh-autosuggestions`, `zsh-completions`
+- Theme: `powerlevel10k/powerlevel10k`
+- oh-my-zsh plugins: `git`, `pip`, `command-not-found`, `vi-mode`, `brew`, `docker-compose`, `docker`, `fzf`, `gem`, `node`, `nvm`, `sudo`, `yarn`, `hermes`, `man`
 
 ### Tools initialized in shell
 
@@ -61,7 +59,12 @@ chsh -s $(which zsh)
 
 Verify: `echo $SHELL` should output `/usr/bin/zsh` (re-login if needed).
 
-### 2. Homebrew
+### 2. git & curl
+
+- **macOS:** `xcode-select --install` (or `brew install git curl`)
+- **Ubuntu/Debian:** `sudo apt-get install -y git curl`
+
+### 3. Homebrew
 
 ```bash
 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
@@ -69,11 +72,11 @@ Verify: `echo $SHELL` should output `/usr/bin/zsh` (re-login if needed).
 
 Works on both Linux and macOS. See [brew.sh](https://brew.sh) for details.
 
-### 3. Nerd Font
+### 4. Nerd Font
 
 WezTerm, Alacritty, and the Zellij web client use **Maple Mono NF**. Install the NF variant from the [Maple Mono installation guide](https://github.com/subframe7536/maple-font#install). For WSL2, install it on Windows.
 
-### 4. WezTerm (optional)
+### 5. WezTerm (optional)
 
 Download from [wezfurlong.org/wezterm](https://wezfurlong.org/wezterm/installation.html).
 
@@ -97,26 +100,27 @@ cd ~/code/dotfiles
 The script will:
 
 1. Verify you are running Zsh
-2. Install oh-my-zsh if not present
-3. Check Homebrew is available
-4. Copy all dotfiles from `home/` to `$HOME` (via `rsync`)
-5. Copy `.wezterm.lua` to the Windows profile (WSL only)
-6. Install APT packages (Linux only)
-7. Install Homebrew packages
-8. Reload `.zshrc`
+2. Check prerequisites (`git`, `curl`, `brew`)
+3. Install oh-my-zsh if not present (non-interactive, keeping existing `.zshrc`)
+4. Install APT packages (Linux only; adds `tzdata-legacy` on WSL when available)
+5. Install Homebrew packages
+6. Install Herdr plugins (`herdr-keyhints`, `herdr-bar`, `herdr-auto-title`, `herdr-scope`)
+7. Back up conflicting files to `~/.backup` and copy `home/` to `$HOME` (via `rsync`)
+8. Copy `.wezterm.lua` and Herdr Agent Icons Max font to the Windows profile (WSL only)
+9. Reload active configs (Herdr/Tmux if running) and reload the Zsh shell (`exec zsh` when run interactively, or in-place via `source ./install.sh`)
 
 ### Packages installed automatically
 
 **APT (Linux only)**
 
-`curl` `htop` `iperf3` `lsof` `rsync` `vim` `wget` `progress` `gcc`
+`curl` `gcc` `htop` `iperf3` `lsof` `progress` `rsync` `unzip` `vim` `wget` (plus `tzdata-legacy` on WSL when available)
 
-**Homebrew — Linux**
+**Homebrew — Common / Linux**
 
-`fzf` `zoxide` `antidote` `nvm` `pyenv` `yarn` `atuin` `neovim` `delta` `eza` `zellij` `rust` `docker` `docker-compose` `shfmt` `pnpm`
+`atuin` `bat` `delta` `eza` `fd` `fzf` `herdr` `jq` `neovim` `nvm` `oven-sh/bun/bun` `pnpm` `pyenv` `ripgrep` `rust` `shfmt` `yarn` `zellij` `zoxide`
 
 **Homebrew — macOS**
 
-`fzf` `zoxide` `antidote` `nvm` `pyenv` `yarn` `atuin` `neovim` `delta` `rust` `docker` `docker-compose` `iperf3` `shfmt` `pnpm` `bat` `fd` `zellij`
+All common packages above, plus: `docker` `docker-compose` `iperf3` `rsync` `unzip`
 
 > Already-installed packages are skipped automatically — safe to re-run.

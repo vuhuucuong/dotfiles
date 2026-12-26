@@ -96,15 +96,6 @@ config.keys = {
   -- Tab management
   { key = "t", mods = "ALT", action = act.SpawnTab("CurrentPaneDomain") },
   { key = "w", mods = "ALT", action = act.CloseCurrentTab({ confirm = false }) },
-  { key = "1", mods = "ALT", action = act.ActivateTab(0) },
-  { key = "2", mods = "ALT", action = act.ActivateTab(1) },
-  { key = "3", mods = "ALT", action = act.ActivateTab(2) },
-  { key = "4", mods = "ALT", action = act.ActivateTab(3) },
-  { key = "5", mods = "ALT", action = act.ActivateTab(4) },
-  { key = "6", mods = "ALT", action = act.ActivateTab(5) },
-  { key = "7", mods = "ALT", action = act.ActivateTab(6) },
-  { key = "8", mods = "ALT", action = act.ActivateTab(7) },
-  { key = "9", mods = "ALT", action = act.ActivateTab(8) },
   { key = "[", mods = "ALT", action = act.ActivateTabRelative(-1) },
   { key = "]", mods = "ALT", action = act.ActivateTabRelative(1) },
 
@@ -116,5 +107,13 @@ config.keys = {
   { key = "u", mods = "ALT", action = act.ScrollByPage(-0.5) },
   { key = "d", mods = "ALT", action = act.ScrollByPage(0.5) },
 }
+
+for i = 1, 9 do
+  table.insert(config.keys, {
+    key = tostring(i),
+    mods = "ALT",
+    action = act.ActivateTab(i - 1),
+  })
+end
 
 return config
