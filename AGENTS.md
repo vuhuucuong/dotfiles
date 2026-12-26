@@ -85,7 +85,7 @@ Bootstrap script. Key sections:
 | Variable | Contents |
 |---|---|
 | `APT_PACKAGES` | curl, gcc, htop, iperf3, lsof, progress, rsync, unzip, vim, wget (plus `tzdata-legacy` on WSL when available) |
-| `BREW_PACKAGES_COMMON` | atuin, bat, delta, eza, fd, fzf, herdr, jq, neovim, nvm, oven-sh/bun/bun, pnpm, pyenv, ripgrep, rust, shfmt, yarn, zellij, zoxide |
+| `BREW_PACKAGES_COMMON` | atuin, bat, delta, eza, fd, fzf, herdr, hermes-agent, jq, neovim, nvm, oven-sh/bun/bun, pnpm, pyenv, ripgrep, rust, shfmt, yarn, zellij, zoxide |
 | `BREW_PACKAGES_MAC` | `BREW_PACKAGES_COMMON` + docker, docker-compose, iperf3, rsync, unzip |
 | `BREW_PACKAGES_LINUX` | `BREW_PACKAGES_COMMON` |
 

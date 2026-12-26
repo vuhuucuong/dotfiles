@@ -31,6 +31,7 @@ BREW_PACKAGES_COMMON=(
   "fd"               # fast find alternative
   "fzf"              # fuzzy finder
   "herdr"            # terminal agent multiplexer
+  "hermes-agent"     # Hermes Agent CLI
   "jq"               # JSON processor
   "neovim"           # text editor
   "nvm"              # Node version manager
