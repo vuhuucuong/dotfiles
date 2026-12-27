@@ -43,3 +43,5 @@ plugins=(
   zsh-completions
 )
 source "$ZSH/oh-my-zsh.sh"
+# Preload completion utility module so Tab completion doesn't fail lazily after a zsh upgrade
+zmodload -i zsh/computil 2>/dev/null || true

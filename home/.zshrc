@@ -10,8 +10,10 @@ source "$HOME/.scripts/env.sh"
 # Load Homebrew environment
 if [[ "$OSTYPE" == "linux-gnu"* && -x /home/linuxbrew/.linuxbrew/bin/brew ]]; then
   eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
+  typeset +x FPATH
 elif [[ "$OSTYPE" == "darwin"* && -x /opt/homebrew/bin/brew ]]; then
   eval "$(/opt/homebrew/bin/brew shellenv)"
+  typeset +x FPATH
 fi
 
 source "$HOME/.scripts/oh-my-zsh.sh"

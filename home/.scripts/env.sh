@@ -10,8 +10,8 @@ export EDITOR="code"
 export NVM_DIR="$HOME/.nvm"
 export PYENV_ROOT="$HOME/.pyenv"
 
-# Keep PATH deduplicated across .zshrc reloads
-typeset -gU path PATH
+# Keep PATH and FPATH deduplicated across .zshrc reloads
+typeset -gU path PATH fpath FPATH
 
 # PATH
 path+=(

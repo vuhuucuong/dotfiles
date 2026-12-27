@@ -91,7 +91,7 @@ Bootstrap script. Key sections:
 
 **Helper functions:** `_init_ui`, `_is_sourced`, `_die`, `_platform_label`, `_banner`, `_section`, `_ok`, `_info`, `_skip`, `_warn`, `_err`, `_sub`, `_kv`, `_footer`, `is_macos`, `is_linux`, `is_wsl`, `check_zsh`, `check_prerequisites`, `install_oh_my_zsh`, `_resolve_symlink_target`, `_replace_repo_symlinked_parent_dirs`, `copy_dotfiles`, `install_apt_packages`, `install_brew_packages`, `_install_herdr_plugin`, `install_herdr_plugins`, `install_herdr_windows_font`, `copy_wezterm_to_windows`, `reload_configs`
 
-**Post-install reload:** `reload_configs` reloads running Herdr/Tmux servers, then sources `~/.zshrc` (when sourced or non-interactive) or replaces the installer process via `exec zsh` (when executed interactively; set `DOTFILES_NO_EXEC=1` to skip `exec`).
+**Post-install reload:** `reload_configs` reloads running Herdr/Tmux servers, then sources `~/.zshrc` (when sourced or non-interactive) or replaces the installer process via `exec "$SHELL"` when `$SHELL` is an executable `zsh`, falling back to `exec zsh` (when executed interactively; set `DOTFILES_NO_EXEC=1` to skip `exec`).
 
 ---
 
@@ -100,7 +100,7 @@ Bootstrap script. Key sections:
 Load order:
 1. Powerlevel10k instant prompt
 2. `~/.scripts/env.sh`
-3. Homebrew shellenv (Linux: `/home/linuxbrew/...`, macOS: `/opt/homebrew/bin/brew`)
+3. Homebrew shellenv (Linux: `/home/linuxbrew/...`, macOS: `/opt/homebrew/bin/brew`), then unexports `FPATH` (`typeset +x FPATH`)
 4. `~/.scripts/oh-my-zsh.sh`
 5. `~/.scripts/eval.sh`
 6. `~/.scripts/keybindings.sh`
@@ -112,7 +112,7 @@ Load order:
 
 **Exports:** `LC_ALL`, `LANG` (en_US.UTF-8), `ZSH`, `EDITOR=code`, `NVM_DIR`, `PYENV_ROOT`
 
-**PATH additions (deduplicated via `typeset -gU path PATH`):** `~/.yarn/bin`, `~/.cargo/bin`, `~/.local/bin`, `/usr/local/opt/curl/bin`
+**PATH & FPATH deduplication (`typeset -gU path PATH fpath FPATH`):** adds `~/.yarn/bin`, `~/.cargo/bin`, `~/.local/bin`, `/usr/local/opt/curl/bin`
 
 **WSL block** (detected via `_is_wsl`):
 - Extracts Windows username via `cmd.exe /c "echo %USERNAME%"`
@@ -174,6 +174,8 @@ Auto-installs missing plugins and theme via shallow git clone (`--depth=1`) insi
 **Plugins enabled (18):** git, pip, command-not-found, vi-mode, brew, docker-compose, docker, fzf, gem, node, nvm, sudo, yarn, hermes, man, zsh-syntax-highlighting, zsh-autosuggestions, zsh-completions
 
 **Theme:** `powerlevel10k/powerlevel10k`
+
+Preloads `zsh/computil` (`zmodload -i zsh/computil 2>/dev/null || true`) after sourcing `oh-my-zsh.sh` so Tab completion doesn't fail lazily after a Zsh upgrade.
 
 ---
 

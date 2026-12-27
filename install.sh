@@ -491,9 +491,11 @@ reload_configs() {
     _ok "$(_kv "zsh" "reloaded in current shell")"
     _footer "$elapsed"
   elif [[ -t 0 && -t 1 && -z "${DOTFILES_NO_EXEC:-}" ]]; then
-    _ok "$(_kv "zsh" "reloading shell (exec zsh)")"
+    local target_zsh="zsh"
+    [[ "${SHELL:-}" == */zsh && -x "$SHELL" ]] && target_zsh="$SHELL"
+    _ok "$(_kv "zsh" "reloading shell (exec $target_zsh)")"
     _footer "$elapsed"
-    exec zsh
+    exec "$target_zsh"
   else
     source "$HOME/.zshrc"
     _ok "$(_kv "zsh" "config validated")"
