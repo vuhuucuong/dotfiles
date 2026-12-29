@@ -311,9 +311,12 @@ install_apt_packages() {
   local -a packages_to_install=()
   local installed_apt package
 
-  # WSL may map the Windows time zone to a legacy alias such as Asia/Saigon.
-  if is_wsl && apt-cache policy tzdata-legacy | grep -Eq 'Candidate: [0-9]'; then
-    packages+=(tzdata-legacy)
+  if is_wsl; then
+    packages+=(xdg-utils)
+    # WSL may map the Windows time zone to a legacy alias such as Asia/Saigon.
+    if apt-cache policy tzdata-legacy | grep -Eq 'Candidate: [0-9]'; then
+      packages+=(tzdata-legacy)
+    fi
   fi
 
   installed_apt="$(dpkg-query -W -f='${Package}\t${Status}\n' 2>/dev/null)"
@@ -434,6 +437,53 @@ install_herdr_windows_font() {
     _err "Failed to install Herdr Agent Icons Max for Windows"
 }
 
+# Let Windows resolve each URL or file using its current associations.
+configure_wsl_browser() {
+  is_wsl || return
+
+  _section "Default Browser (WSL)"
+  local launcher="$HOME/.scripts/wsl-browser"
+  local applications="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
+  local desktop=wsl-browser.desktop mime
+  local -a types=(x-scheme-handler/http x-scheme-handler/https text/html application/xhtml+xml)
+
+  if [[ ! -x "$launcher" ]] || ! "$launcher" --check; then
+    _warn "WSL browser launcher, powershell.exe or wslpath unavailable, skipping browser setup"
+    return
+  fi
+  if ! command -v xdg-mime &>/dev/null; then
+    _warn "xdg-mime not found, skipping browser setup"
+    return
+  fi
+
+  if ! mkdir -p "$applications" || ! cat > "$applications/$desktop" <<EOF
+[Desktop Entry]
+Type=Application
+Name=Windows Default Browser
+Exec=$launcher %U
+Terminal=false
+Categories=Network;WebBrowser;
+MimeType=${(j:;:)types};
+EOF
+  then
+    _warn "Could not register $desktop"
+    return
+  fi
+  if ! xdg-mime default "$desktop" "${types[@]}"; then
+    _warn "Could not set the WSL browser defaults"
+    return
+  fi
+  for mime in "${types[@]}"; do
+    if [[ "$(xdg-mime query default "$mime")" != "$desktop" ]]; then
+      _warn "Could not verify $desktop for $mime, keeping the previous launcher"
+      return
+    fi
+  done
+  _ok "HTTP, HTTPS, HTML and XHTML now follow Windows defaults"
+  rm -f "$applications/wsl-chrome.desktop" "$HOME/.scripts/wsl-chrome" ||
+    _warn "Could not remove the old WSL Chrome launcher or desktop entry"
+}
+
 # Copy .wezterm.lua to Windows user profile (WSL only)
 copy_wezterm_to_windows() {
   is_wsl || return
@@ -516,6 +566,7 @@ main() {
   install_brew_packages
   install_herdr_plugins
   copy_dotfiles
+  configure_wsl_browser
   copy_wezterm_to_windows
   reload_configs "$_install_start"
 }

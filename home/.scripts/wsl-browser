@@ -1,0 +1,39 @@
+#!/usr/bin/env zsh
+
+if ! command -v powershell.exe >/dev/null || ! command -v wslpath >/dev/null; then
+  [[ "$1" == --check ]] || print -u2 "wsl-browser requires powershell.exe and wslpath"
+  exit 1
+fi
+[[ "$1" == --check ]] && exit 0
+if (( ! $# )); then
+  print -u2 "Usage: wsl-browser URL-or-path [...]"
+  exit 1
+fi
+
+# Pass each target as data across WSL interop, never as PowerShell source.
+export WSLENV="WSL_BROWSER_TARGET/w${WSLENV:+:$WSLENV}"
+for target in "$@"; do
+  [[ "${target:l}" == file:/* ]] && target=${target%%[?#]*}
+  case "${target:l}" in
+    file:///[a-z]:/*) ;; # Already a Windows file URI
+    file:///*|file://localhost/*|file:/[^/]*)
+      uri=${target#*:}
+      [[ "$uri" == //* ]] && uri=/${uri#//*/}
+      converted=$(wslpath -am "$uri") || exit 1
+      [[ "$converted" == //* ]] || converted="///$converted"
+      target="file:$converted"
+      ;;
+    [a-z]*://*) ;;
+    *) target=$(wslpath -aw "${target:a}") || exit 1 ;;
+  esac
+
+  WSL_BROWSER_TARGET="$target" powershell.exe -NoProfile -NonInteractive -Command '
+    $target = $env:WSL_BROWSER_TARGET
+    $env:WSL_BROWSER_TARGET = $null
+    # Windows selects the file association from a decoded native path.
+    if ($target -like "file:/*") {
+      $target = ([uri]$target).LocalPath
+    }
+    Start-Process -FilePath $target -ErrorAction Stop
+  ' || exit 1
+done

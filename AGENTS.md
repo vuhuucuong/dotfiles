@@ -31,6 +31,7 @@ home/                              # Mirrors $HOME
     eval.sh                        # Tool inits: fzf, nvm, pyenv, zoxide, atuin
     keybindings.sh                 # ZSH keybindings, autosuggest, paste, aliases
     oh-my-zsh.sh                   # oh-my-zsh plugin/theme cloning and loading
+    wsl-browser                    # Opens WSL paths and URLs with Windows defaults
     env.secret.sh                  # (not committed) private env vars
   .p10k.zsh                        # Powerlevel10k prompt config (Pure style)
   .config/nvim/
@@ -78,18 +79,19 @@ Bootstrap script. Key sections:
 - Verifies shell is Zsh
 - Auto-installs oh-my-zsh if missing
 - Backs up existing dotfiles and copies `home/` into `$HOME` using rsync.
+- On WSL, `configure_wsl_browser` registers a per-user `wsl-browser.desktop` entry in the XDG applications directory and sets HTTP, HTTPS, HTML and XHTML defaults with `xdg-mime`. Verify all four associations before removing the old Chrome launcher and desktop entry.
 - On WSL: copies `.wezterm.lua` to Windows user profile via `wslpath`
 
 **Package arrays:**
 
 | Variable | Contents |
 |---|---|
-| `APT_PACKAGES` | curl, gcc, htop, iperf3, lsof, progress, rsync, unzip, vim, wget (plus `tzdata-legacy` on WSL when available) |
+| `APT_PACKAGES` | curl, gcc, htop, iperf3, lsof, progress, rsync, unzip, vim, wget (WSL adds `xdg-utils` and, when available, `tzdata-legacy`) |
 | `BREW_PACKAGES_COMMON` | atuin, bat, claude-code, delta, eza, fd, fzf, herdr, hermes-agent, jq, neovim, nvm, oven-sh/bun/bun, pnpm, pyenv, ripgrep, rust, shfmt, yarn, zellij, zoxide |
 | `BREW_PACKAGES_MAC` | `BREW_PACKAGES_COMMON` + docker, docker-compose, iperf3, rsync, unzip |
 | `BREW_PACKAGES_LINUX` | `BREW_PACKAGES_COMMON` |
 
-**Helper functions:** `_init_ui`, `_is_sourced`, `_die`, `_platform_label`, `_banner`, `_section`, `_ok`, `_info`, `_skip`, `_warn`, `_err`, `_sub`, `_kv`, `_footer`, `is_macos`, `is_linux`, `is_wsl`, `check_zsh`, `check_prerequisites`, `install_oh_my_zsh`, `_resolve_symlink_target`, `_replace_repo_symlinked_parent_dirs`, `copy_dotfiles`, `install_apt_packages`, `install_brew_packages`, `_install_herdr_plugin`, `install_herdr_plugins`, `install_herdr_windows_font`, `copy_wezterm_to_windows`, `reload_configs`
+**Helper functions:** `_init_ui`, `_is_sourced`, `_die`, `_platform_label`, `_banner`, `_section`, `_ok`, `_info`, `_skip`, `_warn`, `_err`, `_sub`, `_kv`, `_footer`, `is_macos`, `is_linux`, `is_wsl`, `check_zsh`, `check_prerequisites`, `install_oh_my_zsh`, `_resolve_symlink_target`, `_replace_repo_symlinked_parent_dirs`, `copy_dotfiles`, `install_apt_packages`, `install_brew_packages`, `_install_herdr_plugin`, `install_herdr_plugins`, `install_herdr_windows_font`, `configure_wsl_browser`, `copy_wezterm_to_windows`, `reload_configs`
 
 **Post-install reload:** `reload_configs` reloads running Herdr/Tmux servers, then sources `~/.zshrc` (when sourced or non-interactive) or replaces the installer process via `exec "$SHELL"` when `$SHELL` is an executable `zsh`, falling back to `exec zsh` (when executed interactively; set `DOTFILES_NO_EXEC=1` to skip `exec`).
 
@@ -115,6 +117,7 @@ Load order:
 **PATH & FPATH deduplication (`typeset -gU path PATH fpath FPATH`):** adds `~/.yarn/bin`, `~/.cargo/bin`, `~/.local/bin`, `/usr/local/opt/curl/bin`
 
 **WSL block** (detected via `_is_wsl`):
+- Exports `BROWSER=$HOME/.scripts/wsl-browser` when `--check` finds `powershell.exe` and `wslpath`. The launcher converts local paths and file URIs with `wslpath` and passes targets via `WSLENV` to PowerShell `Start-Process`.
 - Extracts Windows username via `cmd.exe /c "echo %USERNAME%"`
 - Adds to PATH: VS Code, Cursor, WezTerm, `/mnt/c/Windows`
 - Creates `.exe` aliases for Windows binaries from those app dirs (excludes `/mnt/c/Windows` and names that shadow native commands)
@@ -158,7 +161,7 @@ Conditionally initializes:
 - `cleanWSL` — delete `*:Zone.Identifier` files (WSL only)
 
 **Functions:**
-- `open [path]` — opens path with `/mnt/c/Windows/explorer.exe` via `wslpath -aw` (WSL only)
+- `open [path|URL]` — opens HTTP(S) and HTML/XHTML with their current Windows defaults. Other targets use Explorer (WSL only).
 - `zc [dir]` — zoxide jump (`z "$@" || return`) then `code .`
 
 ---
@@ -301,7 +304,7 @@ Herdr uses the `catppuccin-mocha` theme and `ctrl+a` prefix. Use `hjkl` to focus
 | `h`, `he` | `herdr` | herdr installed |
 | `c` | `code` | code installed |
 | `cleanWSL` | delete `*:Zone.Identifier` files | WSL only |
-| `open [path]` | `explorer.exe` (via `wslpath -aw`) | WSL only (function) |
+| `open [target]` | Windows defaults for HTTP(S) and HTML/XHTML, otherwise Explorer | WSL only (function) |
 | `zc [dir]` | zoxide (`z "$@" \|\| return`) + `code .` | function |
 
 ## Platform Matrix
@@ -311,6 +314,7 @@ Herdr uses the `catppuccin-mocha` theme and `ctrl+a` prefix. Use `hjkl` to focus
 | Homebrew path | `/opt/homebrew/bin/brew` | `/home/linuxbrew/.linuxbrew/bin/brew` | `/home/linuxbrew/.linuxbrew/bin/brew` |
 | eza/zellij install | Homebrew | Homebrew | Homebrew |
 | WezTerm domain | `local` | `local` | `WSL:Ubuntu-24.04` or first detected WSL distro |
+| Browser defaults | Unchanged | Unchanged | Follow Windows associations (XDG and `BROWSER`) |
 | Windows PATH aliases | No | No | Yes (VS Code, Cursor, WezTerm) |
 | Paste path conversion | No | No | Yes (C:\ → /mnt/c/) |
 | `.wezterm.lua` copy | No | No | Yes → `%USERPROFILE%` |

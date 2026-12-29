@@ -31,7 +31,17 @@ if _is_wsl; then
 
   unalias open 2>/dev/null || true
   function open {
-    local target
+    local target browser="$HOME/.scripts/wsl-browser"
+    local name="${1:l}"
+    [[ "$name" == file:/* ]] && name=${name%%[?#]*}
+    if [[ "$name" == http://* || "$name" == https://* ||
+          ( "$name" == *.(htm|html|xht|xhtml) && ! -d "$1" ) ]]; then
+      if [[ -x "$browser" ]] && "$browser" --check; then
+        "$browser" "$@"
+        return
+      fi
+    fi
+
     if [[ $# -gt 0 && -e "$1" ]]; then
       target=$(wslpath -aw "${1:a}") || return 1
       shift

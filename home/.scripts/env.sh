@@ -23,6 +23,10 @@ path+=(
 
 # Check if running in WSL
 if _is_wsl; then
+  if [[ -x "$HOME/.scripts/wsl-browser" ]] && "$HOME/.scripts/wsl-browser" --check; then
+    export BROWSER="$HOME/.scripts/wsl-browser"
+  fi
+
   _win_user=$(cmd.exe /c "echo %USERNAME%" 2>/dev/null | tr -d '\r')
   _win_home="/mnt/c/Users/$_win_user"
   _win_dirs=(
